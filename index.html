@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Grupos de escolas no Saeb</title>
+<meta name="claude:search" content="Painel interno de uma regional de ensino que classifica as escolas estaduais em três grupos a partir do Saeb 2025: atenção prioritária, intermediário e destaque. Mostra, por etapa, as listas de cada grupo, os alertas de cada escola e uma tabela comparativa. Painel de indicadores educacionais, com tabelas e etiquetas de situação, em tema claro e escuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Plano: painel de gestão, utilitário. Três colunas, uma por grupo; a situação aparece em etiqueta com ícone e texto, nunca só em cor. */
+:root {
+  --page: #f3f5f8; --surface: #ffffff; --ink: #171a1f; --ink-2: #5d6470; --line: #e3e6eb; --axis: #c0c5cd;
+  --accent: #1b64be; --wash: #eef2f7;
+  --atencao: #b3261e; --atencao-bg: #fdecea;
+  --inter: #5d6470; --inter-bg: #eceef2;
+  --destaque: #006c10; --destaque-bg: #e4f4e6;
+  --good: #006c10; --bad: #b3261e;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0c0d0f; --surface: #191919; --ink: #efefef; --ink-2: #a0a4ab; --line: #303236; --axis: #4a4d52;
+    --accent: #6aabf1; --wash: #222428;
+    --atencao: #f08080; --atencao-bg: #3a1d1c; --inter: #b4b8bf; --inter-bg: #2a2c30; --destaque: #53c556; --destaque-bg: #17301a;
+    --good: #53c556; --bad: #f08080;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0c0d0f; --surface: #191919; --ink: #efefef; --ink-2: #a0a4ab; --line: #303236; --axis: #4a4d52;
+  --accent: #6aabf1; --wash: #222428;
+  --atencao: #f08080; --atencao-bg: #3a1d1c; --inter: #b4b8bf; --inter-bg: #2a2c30; --destaque: #53c556; --destaque-bg: #17301a;
+  --good: #53c556; --bad: #f08080;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font: 400 15px/1.5 var(--body); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font: 600 30px/1.1 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 19px/1.2 var(--display); margin: 0; }
+h3 { font: 600 15px/1.3 var(--body); margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+.muted { color: var(--ink-2); } .small { font-size: 13px; } .num { font-variant-numeric: tabular-nums; }
+.aviso { border-left: 3px solid var(--accent); background: var(--wash); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 13.5px; max-width: 80ch; }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: 500 14px var(--body); padding: 7px 12px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; align-items: start; }
+.grupo { border-top: 4px solid var(--g); }
+.grupo.g-atencao { --g: var(--atencao); } .grupo.g-inter { --g: var(--inter); } .grupo.g-destaque { --g: var(--destaque); }
+.grupo .conta { font: 600 26px/1 var(--body); }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lista li { padding: 9px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.lista .nome { font-weight: 500; font-size: 13.5px; text-decoration: none; }
+.lista .nome:hover { text-decoration: underline; }
+.lista .linha { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: var(--ink-2); }
+.lista .linha b { color: var(--ink); font-weight: 600; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 1px 8px; border-radius: 9px; white-space: nowrap; }
+.tag.atencao { background: var(--atencao-bg); color: var(--atencao); }
+.tag.inter { background: var(--inter-bg); color: var(--inter); }
+.tag.destaque { background: var(--destaque-bg); color: var(--destaque); }
+.tag.alerta { background: transparent; color: var(--ink-2); border: 1px solid var(--axis); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 210px; }
+td.l, th.l { text-align: left; }
+thead th { font-weight: 500; color: var(--ink-2); font-size: 12.5px; vertical-align: bottom; }
+th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+th button[aria-sort]::after { content: " ↓"; color: var(--accent); }
+th button[aria-sort="ascending"]::after { content: " ↑"; }
+tbody tr:hover { background: var(--wash); }
+td a { text-decoration: none; font-weight: 500; }
+.up { color: var(--good); } .down { color: var(--bad); }
+.notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.notes { max-width: 80ch; }
+[hidden] { display: none !important; }
+@media (max-width: 480px) { h1 { font-size: 25px; } .card { padding: 12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <h1>Grupos de escolas no Saeb 2025</h1>
+    <p class="muted">Escolas da URE em três grupos, por etapa: atenção prioritária, intermediário e destaque.</p>
+    <p class="aviso"><b>Uso interno da URE.</b> A classificação em grupos é uma leitura de gestão feita a partir dos resultados públicos do Inep. Ela não consta do painel público das escolas.</p>
+  </header>
+
+  <div>
+    <div class="seg" id="seg-etapa" role="group" aria-label="Etapa">
+      <button type="button" data-v="5EF">5º ano EF</button><button type="button" data-v="9EF">9º ano EF</button><button type="button" data-v="3EM">Ensino Médio</button><button type="button" data-v="TODAS">Todas as etapas</button>
+    </div>
+  </div>
+
+  <main id="v-etapa" style="display:flex;flex-direction:column;gap:16px">
+    <p id="frase"></p>
+    <div class="cols" id="cols"></div>
+    <section class="card">
+      <h3 id="tab-titulo">Todas as escolas da etapa</h3>
+      <p class="small muted">Clique no título de uma coluna para ordenar. O nome da escola abre a página dela no painel público. A+Av é o percentual de estudantes nos níveis Adequado e Avançado. AB é o percentual Abaixo do Básico.</p>
+      <div class="tablewrap"><table id="tabela"><thead></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card">
+      <h3>Escolas sem resultado em 2025 nesta etapa</h3>
+      <p class="small" id="sem"></p>
+    </section>
+  </main>
+
+  <main id="v-todas" hidden style="display:flex;flex-direction:column;gap:16px">
+    <p id="frase-todas"></p>
+    <section class="card">
+      <h3>Grupo de cada escola em cada etapa</h3>
+      <p class="small muted">Ordenado pelo número de etapas em atenção prioritária. O traço indica etapa sem resultado em 2025 ou não ofertada.</p>
+      <div class="tablewrap"><table id="matriz"><thead><tr><th>Escola</th><th class="l">5º ano EF</th><th class="l">9º ano EF</th><th class="l">Ensino Médio</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </main>
+
+  <section class="card notes">
+    <h3>Como os grupos são formados</h3>
+    <ul class="small">
+      <li><b>Índice.</b> Para cada escola e etapa, a média entre o percentual de estudantes nos níveis Adequado e Avançado em Língua Portuguesa e o mesmo percentual em Matemática, no Saeb 2025.</li>
+      <li><b>Grupos.</b> As escolas com resultado na etapa são ordenadas pelo índice e divididas em três partes de tamanho igual: o terço superior é destaque, o do meio é intermediário e o inferior é atenção prioritária. A classificação é relativa à própria URE. Estar em destaque não significa ter atingido uma meta, e estar em atenção não significa resultado abaixo do estado.</li>
+      <li><b>Alertas.</b> Em queda: a média das variações de LP e MT desde a edição anterior é negativa. Abaixo do Básico alto: média de LP e MT de 25% ou mais. Abaixo das similares: a média da escola fica, em LP e MT somadas, abaixo da média das escolas similares informada pelo Inep. Participação em risco: menos de 85% (abaixo de 80% a escola fica sem resultado, conforme a Portaria Inep nº 435/2025, art. 22).</li>
+      <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado seguem a classificação do SARESP, aplicada à escala do Saeb. O Inep não adota essa classificação.</li>
+      <li><b>Fonte.</b> Boletim da Escola, Sistema Saeb do Inep, resultados finais de 2025, coletados em 28/12/2026. O índice, os grupos e os alertas são deste painel.</li>
+    </ul>
+  </section>
+</div>
+
+<script src="dados.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.URE, PUBLICO = 'https://desafiosai.github.io/painel-saeb-escolas/#escola-';
+  var ETAPA = { '5EF': '5º ano do Ensino Fundamental', '9EF': '9º ano do Ensino Fundamental', '3EM': 'Ensino Médio' };
+  var GR = { atencao: ['▼ Atenção prioritária', 'Atenção prioritária'], inter: ['● Intermediário', 'Intermediário'], destaque: ['▲ Destaque', 'Destaque'] };
+  var nome = {}; D.escolas.forEach(function (e) { nome[e[0]] = e[1]; });
+  var state = { etapa: '5EF', sort: 'idx', dir: -1 };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function f1(x) { return x == null ? '–' : x.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function pct(x) { return x == null ? '–' : f1(x) + '%'; }
+  function sinal(x) { return x == null ? '<span class="muted">–</span>' : '<span class="' + (x > 0.05 ? 'up' : x < -0.05 ? 'down' : 'muted') + '">' + (x > 0.05 ? '▲ +' : x < -0.05 ? '▼ −' : '= ') + f1(Math.abs(x)) + '</span>'; }
+  function media(a, b) { return a == null || b == null ? (a == null ? b : a) : (a + b) / 2; }
+
+  // índice, alertas e grupo de cada escola em cada etapa
+  D.linhas.forEach(function (r) {
+    r.idx = (r.lp.adeq + r.mt.adeq) / 2;
+    r.abm = (r.lp.ab + r.mt.ab) / 2;
+    r.dvar = media(r.lp.dAdeq, r.mt.dAdeq);
+    r.dsim = r.lp.dSim == null || r.mt.dSim == null ? null : r.lp.dSim + r.mt.dSim;
+    r.nFront = r.lp.nFront + r.mt.nFront;
+    r.alertas = [];
+    if (r.dvar != null && r.dvar < 0) r.alertas.push('em queda');
+    if (r.abm >= 25) r.alertas.push('Abaixo do Básico alto');
+    if (r.dsim != null && r.dsim < 0) r.alertas.push('abaixo das similares');
+    if (r.part < 85) r.alertas.push('participação em risco');
+  });
+  ['5EF', '9EF', '3EM'].forEach(function (et) {
+    var rs = D.linhas.filter(function (r) { return r.etapa === et; }).sort(function (a, b) { return b.idx - a.idx; }), n = rs.length;
+    rs.forEach(function (r, i) { r.pos = i + 1; r.grupo = i < Math.round(n / 3) ? 'destaque' : i >= n - Math.round(n / 3) ? 'atencao' : 'inter'; });
+  });
+  function tag(g) { return '<span class="tag ' + g + '">' + GR[g][0] + '</span>'; }
+  function link(cod) { return '<a class="nome" href="' + PUBLICO + cod + '">' + esc(nome[cod]) + '</a>'; }
+
+  function renderEtapa() {
+    var rs = D.linhas.filter(function (r) { return r.etapa === state.etapa; });
+    var por = { atencao: [], inter: [], destaque: [] };
+    rs.forEach(function (r) { por[r.grupo].push(r); });
+    var lim = function (g) { var v = por[g].map(function (r) { return r.idx; }); return v.length ? [Math.min.apply(null, v), Math.max.apply(null, v)] : null; };
+    var la = lim('atencao'), ld = lim('destaque');
+    $('frase').innerHTML = rs.length ? 'No ' + ETAPA[state.etapa] + ', <b>' + rs.length + '</b> escolas têm resultado em 2025. As <b>' + por.atencao.length + '</b> em atenção prioritária têm índice de até ' + pct(la[1]) + ', e as <b>' + por.destaque.length + '</b> em destaque, de ' + pct(ld[0]) + ' ou mais. Entre as de atenção prioritária, <b>' + por.atencao.filter(function (r) { return r.alertas.indexOf('em queda') >= 0; }).length + '</b> também estão em queda.' : 'Sem escolas com resultado nesta etapa.';
+    var desc = { atencao: 'Terço inferior do índice. Do menor para o maior.', inter: 'Terço do meio. Do menor para o maior índice.', destaque: 'Terço superior do índice. Do maior para o menor.' };
+    $('cols').innerHTML = ['atencao', 'inter', 'destaque'].map(function (g) {
+      var l = por[g].slice().sort(function (a, b) { return g === 'destaque' ? b.idx - a.idx : a.idx - b.idx; });
+      return '<section class="card grupo g-' + g + '"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>' + GR[g][1] + '</h2><span class="conta num">' + l.length + '</span></div><p class="small muted">' + desc[g] + '</p><ul class="lista">' +
+        l.map(function (r) {
+          return '<li>' + link(r.cod) + '<div class="linha num"><span>Índice <b>' + pct(r.idx) + '</b></span><span>LP ' + pct(r.lp.adeq) + '</span><span>MT ' + pct(r.mt.adeq) + '</span><span>Variação ' + sinal(r.dvar) + '</span></div>' +
+            (r.alertas.length ? '<div class="tags">' + r.alertas.map(function (a) { return '<span class="tag alerta">' + a + '</span>'; }).join('') + '</div>' : '') + '</li>';
+        }).join('') + '</ul></section>';
+    }).join('');
+    renderTabela(rs);
+    var sem = D.sem2025.filter(function (x) { return x[1] === state.etapa; });
+    $('sem').innerHTML = sem.length ? 'Tiveram resultado em 2023 e não em 2025, e por isso não entram nos grupos: ' + sem.map(function (x) { return link(x[0]); }).join(', ') + '. As causas possíveis são participação abaixo de 80%, menos de 10 presentes ou o fim da oferta da etapa.' : 'Todas as escolas com resultado em 2023 nesta etapa também têm resultado em 2025.';
+  }
+
+  var COLS = [
+    ['nome', 'Escola', function (r) { return nome[r.cod]; }],
+    ['grupo', 'Grupo', function (r) { return -r.pos; }],
+    ['idx', 'Índice', function (r) { return r.idx; }],
+    ['lpa', 'LP A+Av', function (r) { return r.lp.adeq; }],
+    ['mta', 'MT A+Av', function (r) { return r.mt.adeq; }],
+    ['dvar', 'Variação (p.p.)', function (r) { return r.dvar; }],
+    ['lpab', 'LP AB', function (r) { return r.lp.ab; }],
+    ['mtab', 'MT AB', function (r) { return r.mt.ab; }],
+    ['nf', 'Na fronteira, LP + MT (est.)', function (r) { return r.nFront; }],
+    ['dsim', 'Pontos frente às similares, LP + MT', function (r) { return r.dsim; }],
+    ['part', 'Participação', function (r) { return r.part; }],
+    ['inse', 'Inse', function (r) { return ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'].indexOf(r.inse); }]
+  ];
+  function renderTabela(rs) {
+    var t = $('tabela');
+    $('tab-titulo').textContent = 'Todas as escolas com resultado: ' + ETAPA[state.etapa] + ' (' + rs.length + ')';
+    t.tHead.innerHTML = '<tr>' + COLS.map(function (c) {
+      return '<th' + (c[0] === 'grupo' ? ' class="l"' : '') + '><button type="button" data-sort="' + c[0] + '"' + (state.sort === c[0] ? ' aria-sort="' + (state.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + c[1] + '</button></th>';
+    }).join('') + '</tr>';
+    var get = COLS.filter(function (c) { return c[0] === state.sort; })[0][2];
+    var ord = rs.slice().sort(function (a, b) { var x = get(a), y = get(b); if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, 'pt-BR') : x - y) * state.dir; });
+    t.tBodies[0].innerHTML = ord.map(function (r) {
+      return '<tr><td>' + link(r.cod) + '</td><td class="l">' + tag(r.grupo) + '</td><td class="num"><b>' + pct(r.idx) + '</b></td><td class="num">' + pct(r.lp.adeq) + '</td><td class="num">' + pct(r.mt.adeq) + '</td><td class="num">' + sinal(r.dvar) + '</td>' +
+        '<td class="num">' + pct(r.lp.ab) + '</td><td class="num">' + pct(r.mt.ab) + '</td><td class="num">' + r.nFront + '</td><td class="num">' + sinal(r.dsim) + '</td><td class="num">' + (r.part < 85 ? '⚠ ' : '') + pct(r.part) + '</td><td>' + r.inse + '</td></tr>';
+    }).join('');
+    t.tHead.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.sort;
+        if (state.sort === k) state.dir = -state.dir; else { state.sort = k; state.dir = k === 'nome' ? 1 : -1; }
+        renderTabela(rs);
+      });
+    });
+  }
+
+  function renderTodas() {
+    var por = {};
+    D.linhas.forEach(function (r) { (por[r.cod] = por[r.cod] || {})[r.etapa] = r; });
+    var cods = Object.keys(por).map(Number), conta = function (c, g) { return ['5EF', '9EF', '3EM'].filter(function (e) { return por[c][e] && por[c][e].grupo === g; }).length; };
+    cods.sort(function (a, b) { return conta(b, 'atencao') - conta(a, 'atencao') || conta(a, 'destaque') - conta(b, 'destaque') || nome[a].localeCompare(nome[b], 'pt-BR'); });
+    var todasAt = cods.filter(function (c) { var n = Object.keys(por[c]).length; return conta(c, 'atencao') === n; }).length;
+    var todasDe = cods.filter(function (c) { var n = Object.keys(por[c]).length; return conta(c, 'destaque') === n; }).length;
+    $('frase-todas').innerHTML = 'Das <b>' + cods.length + '</b> escolas com resultado em 2025, <b>' + todasAt + '</b> estão em atenção prioritária em todas as etapas que ofertam e <b>' + todasDe + '</b> estão em destaque em todas.';
+    $('matriz').tBodies[0].innerHTML = cods.map(function (c) {
+      return '<tr><td>' + link(c) + '</td>' + ['5EF', '9EF', '3EM'].map(function (e) { var r = por[c][e]; return '<td class="l">' + (r ? tag(r.grupo) + ' <span class="muted num small">' + pct(r.idx) + '</span>' : '<span class="muted">–</span>') + '</td>'; }).join('') + '</tr>';
+    }).join('');
+  }
+
+  function render() {
+    document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === state.etapa); });
+    var todas = state.etapa === 'TODAS';
+    $('v-etapa').hidden = todas; $('v-todas').hidden = !todas;
+    if (todas) renderTodas(); else renderEtapa();
+  }
+  document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.addEventListener('click', function () { state.etapa = b.dataset.v; render(); }); });
+  render();
+})();
+</script>
+</body>
+</html>
