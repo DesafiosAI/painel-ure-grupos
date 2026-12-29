@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>Grupos de escolas no Saeb</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="Painel interno de uma regional de ensino que classifica as escolas estaduais em três grupos a partir do Saeb 2025: atenção prioritária, intermediário e destaque. Mostra, por etapa, as listas de cada grupo, os alertas de cada escola e uma tabela comparativa. Painel de indicadores educacionais, com tabelas e etiquetas de situação, em tema claro e escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
@@ -85,6 +85,10 @@ td a { text-decoration: none; font-weight: 500; }
 .notes { max-width: 80ch; }
 [hidden] { display: none !important; }
 @media (max-width: 480px) { h1 { font-size: 25px; } .card { padding: 12px; } }
+details.hab { border-top: 1px solid var(--line, #e3e6eb); padding: 8px 0; }
+details.hab summary { cursor: pointer; }
+details.hab ul { margin: 4px 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.eixo { font-weight: 600; font-size: 13px; margin: 10px 0 2px; }
 </style>
 </head>
 <body>
@@ -106,7 +110,7 @@ td a { text-decoration: none; font-weight: 500; }
     <div class="cols" id="cols"></div>
     <section class="card">
       <h3 id="tab-titulo">Todas as escolas da etapa</h3>
-      <p class="small muted">Clique no título de uma coluna para ordenar. O nome da escola abre a página dela no painel público. A+Av é o percentual de estudantes nos níveis Adequado e Avançado. AB é o percentual Abaixo do Básico.</p>
+      <p class="small muted">Clique no título de uma coluna para ordenar. O nome da escola abre a página dela no painel público. A+Av é o percentual de estudantes nos níveis Adequado e Avançado. AB é o percentual Abaixo do Básico. A abreviação p.p. significa pontos percentuais: é a diferença entre dois percentuais. Passar de 40% para 45% é um aumento de 5 p.p. A abreviação pts significa pontos da escala de proficiência do Saeb, a mesma em que a média da escola é expressa.</p>
       <div class="tablewrap"><table id="tabela"><thead></thead><tbody></tbody></table></div>
     </section>
     <section class="card">
@@ -124,12 +128,17 @@ td a { text-decoration: none; font-weight: 500; }
     </section>
   </main>
 
+  <section class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h3>Matrizes de referência do Saeb</h3><p>As matrizes de referência do Saeb listam os descritores, isto é, as habilidades que os itens da prova avaliam, organizados por tópico (Língua Portuguesa) ou tema (Matemática). O texto abaixo é o das matrizes de Língua Portuguesa e de Matemática publicadas pelo Inep, com a grafia original. A matriz diz o que a prova avalia; a escala de proficiência, mostrada na página de cada escola no painel público, descreve o que os estudantes de cada nível demonstram saber. A matriz não é o currículo: é um recorte dele para fins de avaliação.</p><p class="small muted">Fonte: Inep, <a href="https://download.inep.gov.br/educacao_basica/prova_brasil_saeb/menu_do_professor/o_que_cai_nas_provas/Matriz_de_Referencia_de_Lingua_Portuguesa.pdf">Matriz de Referência de Língua Portuguesa do Saeb</a> e <a href="https://download.inep.gov.br/educacao_basica/prova_brasil_saeb/menu_do_professor/o_que_cai_nas_provas/Matriz_de_Referencia_de_Matematica.pdf">Matriz de Referência de Matemática do Saeb</a>, consultadas em 29/12/2026. O Inep também publicou matrizes alinhadas à BNCC, que não estão reproduzidas aqui.</p><div id="m-corpo"></div>
+  </section>
+
   <section class="card notes">
     <h3>Como os grupos são formados</h3>
     <ul class="small">
       <li><b>Índice.</b> Para cada escola e etapa, a média entre o percentual de estudantes nos níveis Adequado e Avançado em Língua Portuguesa e o mesmo percentual em Matemática, no Saeb 2025.</li>
       <li><b>Grupos.</b> As escolas com resultado na etapa são ordenadas pelo índice e divididas em três partes de tamanho igual: o terço superior é destaque, o do meio é intermediário e o inferior é atenção prioritária. A classificação é relativa à própria URE. Estar em destaque não significa ter atingido uma meta, e estar em atenção não significa resultado abaixo do estado.</li>
       <li><b>Alertas.</b> Em queda: a média das variações de LP e MT desde a edição anterior é negativa. Abaixo do Básico alto: média de LP e MT de 25% ou mais. Abaixo das similares: a média da escola fica, em LP e MT somadas, abaixo da média das escolas similares informada pelo Inep. Participação em risco: menos de 85% (abaixo de 80% a escola fica sem resultado, conforme a Portaria Inep nº 435/2025, art. 22).</li>
+      <li><b>p.p. e pts.</b> A abreviação p.p. significa pontos percentuais, a diferença entre dois percentuais. A abreviação pts significa pontos da escala de proficiência do Saeb.</li>
       <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado seguem a classificação do SARESP, aplicada à escala do Saeb. O Inep não adota essa classificação.</li>
       <li><b>Fonte.</b> Boletim da Escola, Sistema Saeb do Inep, resultados finais de 2025, coletados em 28/12/2026. O índice, os grupos e os alertas são deste painel.</li>
     </ul>
@@ -137,6 +146,7 @@ td a { text-decoration: none; font-weight: 500; }
 </div>
 
 <script src="dados.js"></script>
+<script src="matriz.js"></script>
 <script>
 (function () {
   'use strict';
@@ -250,6 +260,21 @@ td a { text-decoration: none; font-weight: 500; }
   }
   document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.addEventListener('click', function () { state.etapa = b.dataset.v; render(); }); });
   render();
+  // ---------- matrizes de referência ----------
+  function matrizHtml(abre) {
+    var MZ = window.MATRIZ; if (!MZ) return '';
+    var et = { '5EF': '5º ano do Ensino Fundamental', '9EF': '9º ano do Ensino Fundamental', '3EM': '3ª série do Ensino Médio' }, cp = { LP: 'Língua Portuguesa', MT: 'Matemática' }, h = '';
+    ['5EF', '9EF', '3EM'].forEach(function (e) { ['LP', 'MT'].forEach(function (c) {
+      var n = 0; MZ[e][c].forEach(function (t) { n += t[1].length; });
+      h += '<details class="hab"' + (abre === e + c ? ' open' : '') + '><summary><b>' + cp[c] + ', ' + et[e] + '</b> <span class="muted">· ' + n + ' descritores</span></summary>';
+      MZ[e][c].forEach(function (t, i) {
+        h += '<p class="eixo">' + ['I', 'II', 'III', 'IV', 'V', 'VI'][i] + '. ' + t[0] + '</p><ul>' + t[1].map(function (d) { return '<li><b>' + d[0] + '</b> ' + d[1] + '</li>'; }).join('') + '</ul>';
+      });
+      h += '</details>';
+    }); });
+    return h;
+  }
+  document.getElementById('m-corpo').innerHTML = matrizHtml();
 })();
 </script>
 </body>
