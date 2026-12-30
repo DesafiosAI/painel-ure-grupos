@@ -39,9 +39,7 @@
     var rs = JOR.so(D.linhas.filter(function (r) { return r.etapa === state.etapa; }));
     var por = { atencao: [], inter: [], destaque: [] };
     rs.forEach(function (r) { por[r.grupo].push(r); });
-    var lim = function (g) { var v = por[g].map(function (r) { return r.idx; }); return v.length ? [Math.min.apply(null, v), Math.max.apply(null, v)] : null; };
-    var la = lim('atencao'), ld = lim('destaque');
-    $('g-frase').innerHTML = rs.length ? 'No ' + ETAPA[state.etapa] + ', <b>' + rs.length + '</b> ' + JOR.nome() + ' têm resultado em 2025. As <b>' + por.atencao.length + '</b> em atenção prioritária têm índice de até ' + pct(la[1]) + ', e as <b>' + por.destaque.length + '</b> em destaque, de ' + pct(ld[0]) + ' ou mais. Em atenção prioritária e também em queda: <b>' + por.atencao.filter(function (r) { return r.alertas.indexOf('em queda') >= 0; }).length + '</b>.' + JOR.aviso(rs.length) : 'Sem escolas com resultado nesta etapa.';
+    $('g-frase').innerHTML = rs.length ? 'No ' + ETAPA[state.etapa] + ', <b>' + rs.length + '</b> ' + JOR.nome() + ' têm resultado em 2025. Em atenção prioritária e também em queda: <b>' + por.atencao.filter(function (r) { return r.alertas.indexOf('em queda') >= 0; }).length + '</b>.' + JOR.aviso(rs.length) : 'Sem escolas com resultado nesta etapa.';
     var desc = { atencao: 'Terço inferior do índice entre as ' + JOR.nome() + '. Do menor para o maior.', inter: 'Terço do meio entre as ' + JOR.nome() + '. Do menor para o maior índice.', destaque: 'Terço superior do índice entre as ' + JOR.nome() + '. Do maior para o menor.' };
     $('g-cols').innerHTML = ['atencao', 'inter', 'destaque'].map(function (g) {
       var l = por[g].slice().sort(function (a, b) { return g === 'destaque' ? b.idx - a.idx : a.idx - b.idx; });
@@ -109,6 +107,11 @@
   function render() {
     var todas = state.etapa === 'TODAS';
     $('g-v-etapa').hidden = todas; $('g-v-todas').hidden = !todas;
+    $('g-crit').innerHTML = window.UT.criterio('Saeb', todas ? [] : JOR.so(D.linhas.filter(function (r) { return r.etapa === state.etapa; })), [
+      ['em queda', 'A média das variações de Língua Portuguesa e Matemática desde a edição anterior é negativa.'],
+      ['Abaixo do Básico alto', '25% ou mais dos estudantes no nível Abaixo do Básico, na média dos dois componentes.'],
+      ['abaixo das comparáveis', 'A proficiência média, somados os dois componentes, fica abaixo da média das outras escolas da URE com a mesma jornada e o mesmo nível de Inse.'],
+      ['participação em risco', 'Menos de 85% dos estudantes fizeram a prova. Abaixo de 80% a escola fica sem resultado (Portaria Inep nº 435/2025, art. 22).']]);
     if (todas) renderTodas(); else renderEtapa();
   }
   window.ABAS.grupos = function (etapa) { state.etapa = etapa; render(); };

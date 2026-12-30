@@ -132,6 +132,9 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pp { display:inline-block; font-size:11px; font-weight:600; padding:0 6px; border-radius:8px; border:1px solid var(--pei); color:var(--pei); margin-left:6px; white-space:nowrap; }
 #p-tip { position:fixed; z-index:9; pointer-events:none; background:var(--ink); color:var(--surface); font-size:12.5px; line-height:1.4; padding:7px 10px; border-radius:8px; max-width:270px; }
 @media (max-width:560px) { .st { grid-template-columns:minmax(0,1fr) 58px; } .st a { grid-column:1/-1; } .dv { grid-template-columns:minmax(0,1fr); gap:0; } th:first-child, td:first-child { min-width:150px; } }
+.crit { display: flex; flex-direction: column; gap: 10px; } .crit .tag { white-space: nowrap; }
+.critl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; } .critl li { display: grid; grid-template-columns: 190px minmax(0,1fr); gap: 4px 14px; align-items: baseline; } .critl .tag { justify-self: start; }
+@media (max-width: 600px) { .critl li { grid-template-columns: minmax(0,1fr); } }
 #jornada[hidden] { display: none !important; }
 .abas { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--axis); }
 .abas a { flex: none; padding: 10px 14px; color: var(--ink-2); text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; }
@@ -157,7 +160,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <header style="display:flex;flex-direction:column;gap:8px">
     <h1>Painel interno da URE: Saeb e SARESP 2025</h1>
     <p class="muted">Grupos de escolas em cada avaliação, cruzamento das duas, resultado descontado o Inse e escolas PEI, por etapa.</p>
-    <p class="aviso"><b>Uso interno da URE.</b> Os grupos, o cruzamento das avaliações, a comparação com o esperado e o recorte das escolas PEI são leituras de gestão feitas a partir de dados públicos do Inep e da Seduc-SP. Eles não constam do painel público das escolas.</p>
+    <p class="aviso"><b>Uso interno da URE.</b> Os grupos, o cruzamento das avaliações, a comparação com o esperado e o recorte das escolas PEI são leituras de gestão. Eles não constam do painel público das escolas.</p>
   </header>
   <nav class="abas" id="abas" aria-label="Seções do painel"><a href="#grupos">Grupos no Saeb</a><a href="#saresp">Grupos no SARESP</a><a href="#cruzamento">Saeb e SARESP</a><a href="#inse">Descontado o Inse</a><a href="#pei">Escolas PEI</a><a href="#matrizes">Matrizes do Saeb</a></nav>
   <div id="etapas">
@@ -171,6 +174,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </div>
 
   <div class="aba" id="t-grupos">
+  <section class="card crit" id="g-crit"></section>
   <main id="g-v-etapa" style="display:flex;flex-direction:column;gap:16px">
     <p id="g-frase"></p>
     <div class="cols" id="g-cols"></div>
@@ -195,26 +199,36 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </main>
 
   <section class="card notes">
-    <h3>Como os grupos são formados</h3>
+    <h3>Como ler esta aba</h3>
     <ul class="small">
-      <li><b>Índice.</b> Para cada escola e etapa, a média entre o percentual de estudantes nos níveis Adequado e Avançado em Língua Portuguesa e o mesmo percentual em Matemática, no Saeb 2025.</li>
-      <li><b>Grupos.</b> As escolas com resultado na etapa são separadas pela jornada, PEI ou tempo parcial. Em cada jornada, são ordenadas pelo índice e divididas em três partes de tamanho igual, ou quase: o terço superior é destaque, o do meio é intermediário e o inferior é atenção prioritária. A classificação é relativa às escolas da URE de mesma jornada: “atenção prioritária” entre as PEI e entre as de tempo parcial não querem dizer o mesmo resultado. As PEI são de 7 a 14 por etapa, e com tão poucas a divisão é menos estável. Estar em destaque não significa ter atingido uma meta, e estar em atenção não significa resultado abaixo do estado.</li>
-      <li><b>Alertas.</b> Em queda: a média das variações de LP e MT desde a edição anterior é negativa. Abaixo do Básico alto: média de LP e MT de 25% ou mais. Abaixo das comparáveis: a média da escola fica, em LP e MT somadas, abaixo da média das outras escolas da URE com a mesma jornada e o mesmo nível de Inse (ou só a mesma jornada, quando há menos de três). As “escolas similares” do boletim do Inep não são usadas, porque o boletim não informa a jornada delas. Participação em risco: menos de 85% (abaixo de 80% a escola fica sem resultado, conforme a Portaria Inep nº 435/2025, art. 22).</li>
-      <li><b>Selos PEI e Inse.</b> “PEI 7 h” e “PEI 9 h” indicam escola do Programa Ensino Integral e a carga horária informada pela Seduc-SP. “Acima”, “dentro” e “abaixo do esperado” vêm da aba <a href="#inse">Descontado o Inse</a> e não alteram o grupo da escola.</li>
+      <li><b>A classificação é relativa.</b> Ela compara a escola com as da URE de mesma jornada: “atenção prioritária” entre as PEI e entre as de tempo parcial não querem dizer o mesmo resultado. As PEI são de 7 a 14 por etapa, e com tão poucas a divisão é menos estável. Estar em destaque não significa ter atingido uma meta, e estar em atenção não significa resultado abaixo do estado.</li>
+      <li><b>Escolas comparáveis.</b> As outras escolas da URE com a mesma jornada e o mesmo nível de Inse; quando há menos de três, todas as da mesma jornada.</li>
+      <li><b>Selos PEI e Inse.</b> “PEI 7 h” e “PEI 9 h” indicam escola do Programa Ensino Integral e a carga horária dela. “Acima”, “dentro” e “abaixo do esperado” vêm da aba <a href="#inse">Descontado o Inse</a> e não alteram o grupo da escola.</li>
       <li><b>p.p. e pts.</b> A abreviação p.p. significa pontos percentuais, a diferença entre dois percentuais. A abreviação pts significa pontos da escala de proficiência do Saeb.</li>
       <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado seguem a classificação do SARESP, aplicada à escala do Saeb. O Inep não adota essa classificação.</li>
-      <li><b>Fonte.</b> Boletim da Escola, Sistema Saeb do Inep, resultados finais de 2025, coletados em 28/12/2026. O índice, os grupos e os alertas são deste painel.</li>
     </ul>
   </section>
   </div>
 
   <div class="aba" id="t-cruzamento" hidden>
+  <section class="card crit" id="c-crit">
+    <h2>Critério: como a escola entra em cada situação</h2>
+    <p>Em cada prova, as escolas da mesma jornada e etapa são ordenadas pelo índice, que é a média do percentual de estudantes no Adequado e Avançado em Língua Portuguesa e em Matemática. Depois são divididas em três partes. A situação combina os dois resultados:</p>
+    <ul class="critl">
+      <li><span class="tag atencao">▼ Atenção nas duas</span> Terço de menor índice no Saeb e também no SARESP.</li>
+      <li><span class="tag alerta">Atenção em uma</span> Terço de menor índice em só uma das provas, qualquer que seja o grupo na outra.</li>
+      <li><span class="tag inter">● Intermediário nas duas</span> Terço do meio no Saeb e também no SARESP.</li>
+      <li><span class="tag alerta">Destaque em uma</span> Terço de maior índice em uma prova e terço do meio na outra.</li>
+      <li><span class="tag destaque">▲ Destaque nas duas</span> Terço de maior índice no Saeb e também no SARESP.</li>
+    </ul>
+    <p class="small muted">A divisão em terços é um critério deste painel, não do Inep nem da Seduc-SP.</p>
+  </section>
   <main id="c-v-etapa" style="display:flex;flex-direction:column;gap:16px">
     <section class="card">
       <h2 id="c-achado"></h2>
       <p id="c-frase"></p>
       <div id="c-faixa" style="display:flex;flex-direction:column;gap:8px"></div>
-      <p class="small muted">O nome da escola abre o plano de ação dela; “Ver Saeb” e “Ver SARESP” abrem cada resultado. Cada escola é classificada separadamente no Saeb 2025 e no SARESP 2025, pela posição que ocupa entre as escolas da URE de mesma jornada: terço inferior é atenção prioritária, terço do meio é intermediário, terço superior é destaque. Esta aba mostra se as duas avaliações apontam para o mesmo grupo. “Atenção em uma” reúne as escolas em atenção prioritária em só uma das provas; “destaque em uma”, as que estão em destaque em uma e no intermediário na outra.</p>
+      <p class="small muted">O nome da escola abre o plano de ação dela; “Ver Saeb” e “Ver SARESP” abrem cada resultado.</p>
     </section>
     <div class="cols" id="c-cols"></div>
     <section class="card">
@@ -248,13 +262,13 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <li><b>Repetição é um sinal mais firme.</b> Quando as duas avaliações apontam o mesmo grupo, é menos provável que o resultado seja oscilação de uma prova. Quando discordam, convém olhar participação, número de avaliados e resultado por componente antes de concluir.</li>
       <li><b>Perto do limite.</b> A etiqueta marca a escola cujo índice está a até 2 p.p. do limite entre dois grupos. Nela, uma diferença pequena mudaria a classificação. O valor de 2 p.p. é uma convenção deste painel.</li>
       <li><b>Outras etiquetas.</b> Em queda: a média das variações de LP e MT é negativa, no Saeb desde a edição anterior e no SARESP desde 2024. Abaixo do Básico alto nas duas: média de LP e MT de 25% ou mais em ambas. “Acima”, “dentro” e “abaixo do esperado” vêm da aba <a href="#inse">Descontado o Inse</a>, calculada só com o Saeb.</li>
-      <li><b>Etapas.</b> O cruzamento cobre o 5º e o 9º ano, as etapas com resultado comparável nas duas avaliações. O 2º ano aparece só na aba <a href="#saresp">Grupos no SARESP</a>, porque o Saeb não tem resultado por escola para ele neste painel. O Ensino Médio aparece só na aba <a href="#grupos">Grupos no Saeb</a>, porque nele a rede estadual aplicou o Provão Paulista, cujos microdados não trazem proficiência na escala.</li>
-      <li><b>Fontes.</b> Inep, Boletim da Escola, resultados finais do Saeb 2025; Seduc-SP, microdados do SARESP 2025. Os grupos e o cruzamento são deste painel.</li>
+      <li><b>Etapas.</b> O cruzamento cobre o 5º e o 9º ano, as etapas com resultado comparável nas duas avaliações. O 2º ano aparece só na aba <a href="#saresp">Grupos no SARESP</a>, porque o Saeb não tem resultado por escola para ele neste painel. O Ensino Médio aparece só na aba <a href="#grupos">Grupos no Saeb</a>, porque nele a rede estadual aplicou o Provão Paulista, cujos resultados não trazem proficiência na escala.</li>
     </ul>
   </section>
   </div>
 
   <div class="aba" id="t-saresp" hidden>
+  <section class="card crit" id="s-crit"></section>
   <main id="s-v-etapa" style="display:flex;flex-direction:column;gap:16px">
     <p id="s-frase"></p>
     <div class="cols" id="s-cols"></div>
@@ -274,15 +288,14 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     </section>
   </main>
   <section class="card notes">
-    <h3>Como os grupos são formados</h3>
+    <h3>Como ler esta aba</h3>
     <ul class="small">
-      <li><b>Índice e grupos.</b> A regra é a mesma da aba <a href="#grupos">Grupos no Saeb</a>: média entre o percentual de Adequado e Avançado em Língua Portuguesa e em Matemática, com as escolas da etapa separadas pela jornada, PEI ou tempo parcial, e, em cada uma, ordenadas e divididas em três partes. A classificação é relativa às escolas da URE de mesma jornada. Estar em destaque não significa ter atingido uma meta.</li>
-      <li><b>Alertas.</b> Em queda: a média das variações de LP e MT entre 2024 e 2025 é negativa. Abaixo do Básico alto: média de LP e MT de 25% ou mais. Participação baixa: menos de 80%, critério deste painel e não regra do SARESP. Poucos avaliados: menos de 30 estudantes, o que torna o percentual instável. O alerta “abaixo das comparáveis” existe só na aba do Saeb.</li>
+      <li><b>A classificação é relativa.</b> Ela compara a escola com as da URE de mesma jornada: “atenção prioritária” entre as PEI e entre as de tempo parcial não querem dizer o mesmo resultado. As PEI são de 7 a 14 por etapa, e com tão poucas a divisão é menos estável. Estar em destaque não significa ter atingido uma meta, e estar em atenção não significa resultado abaixo do estado.</li>
       <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado são a classificação do próprio SARESP. O Adequado começa, em Língua Portuguesa, em 125 pontos no 2º ano, 200 no 5º e 275 no 9º; em Matemática, em 175, 225 e 300.</li>
       <li><b>2º ano.</b> A escala do 2º ano tem cortes próprios. Não compare os percentuais dele com os do 5º ou do 9º ano.</li>
-      <li><b>Ensino Médio.</b> Não está nesta aba: nele a prova foi o Provão Paulista, cujos microdados não trazem proficiência na escala.</li>
-      <li><b>Na fronteira.</b> Estudantes nos 25 pontos anteriores ao Adequado, contados nos microdados.</li>
-      <li><b>Fonte.</b> Microdados do SARESP 2024 e 2025, da Secretaria da Educação do Estado de São Paulo, obtidos da cópia pública no <a href="https://zenodo.org/records/22145688">Zenodo</a> porque o portal da Secretaria recusou o acesso automático. Só entram registros válidos, e só há médias e percentuais de grupos com 10 ou mais estudantes. O índice, os grupos e os alertas são deste painel.</li>
+      <li><b>Ensino Médio.</b> Não está nesta aba: nele a prova foi o Provão Paulista, cujos resultados não trazem proficiência na escala.</li>
+      <li><b>Na fronteira.</b> Estudantes nos 25 pontos anteriores ao Adequado.</li>
+      <li><b>Quem entra na conta.</b> Só registros válidos, e só médias e percentuais de escolas com 10 estudantes avaliados ou mais.</li>
     </ul>
   </section>
   </div>
@@ -334,7 +347,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <li><b>Faixa do esperado.</b> Um desvio típico para cima ou para baixo da reta (erro-padrão da regressão), o mesmo para as duas jornadas. <span id="i-faixas"></span> Diferenças menores que isso ficam em “dentro do esperado”, porque não se distinguem da oscilação comum entre escolas. O corte é uma convenção deste painel.</li>
       <li id="i-modelo"></li>
       <li><b>Etiqueta “muda pela proficiência”.</b> O cálculo foi refeito com a média de proficiência no lugar do percentual de Adequado e Avançado. A etiqueta marca as escolas que trocam de posição. Nelas, a classificação deve ser lida com reserva.</li>
-      <li><b>Selo PEI.</b> Escola do Programa Ensino Integral, com a carga horária informada pela Seduc-SP. Elas têm reta própria e só se comparam entre si.</li>
+      <li><b>Selo PEI.</b> Escola do Programa Ensino Integral, com a carga horária. Elas têm reta própria e só se comparam entre si.</li>
       <li><b>Outras etiquetas.</b> Poucos presentes: menos de 30 estudantes na prova, o que torna o percentual instável. Participação em risco: menos de 85% (abaixo de 80% a escola fica sem resultado, conforme a Portaria Inep nº 435/2025, art. 22).</li>
     </ul>
     <h3>Limites</h3>
@@ -345,7 +358,6 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <li><b>O que sobra não é só trabalho da escola.</b> A diferença também reúne composição das turmas, rotatividade, quem compareceu à prova e acaso.</li>
       <li><b>Níveis.</b> Adequado e Avançado seguem a classificação do SARESP, aplicada à escala do Saeb. O Inep não adota essa classificação.</li>
     </ul>
-    <p class="small muted">Fontes: Inep, Boletim da Escola, resultados finais do Saeb 2025, coletados em 28/12/2026; Inep, <a href="https://download.inep.gov.br/informacoes_estatisticas/indicadores_educacionais/2023/nivel_socioeconomico/INSE_2023_escolas.xlsx">Inse 2023 por escola</a>; Inep, Média de Horas-aula Diária 2025. O esperado, a diferença e as posições são cálculos deste painel.</p>
   </section>
   </div>
 
@@ -371,20 +383,21 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <p class="small muted">Percentual no Adequado e Avançado no componente escolhido. A coluna "Jornada ampliada desde" indica o primeiro ano, entre 2021 e 2025, em que o Inep registra média de 6 horas-aula diárias ou mais em alguma etapa da escola. É uma aproximação da entrada no programa, não a data oficial de adesão.</p>
     <div class="tablewrap"><table id="p-per"><thead></thead><tbody></tbody></table></div></section>
   <section class="card notes"><h3>Como ler esta aba</h3><ul class="small">
-    <li><b>Quais escolas são PEI.</b> As 22 escolas que o portal Transparência Educação identifica como PEI, com a carga horária ali informada (7 ou 9 horas). As demais escolas da URE foram separadas pelo indicador de horas-aula diárias do Inep de 2025, em que nenhuma das que constam nele chega a 6 horas (quatro escolas anexas não constam e não têm resultado no Saeb); elas não foram todas conferidas uma a uma no portal. Uma adesão ao programa em 2026 pode, portanto, não aparecer.</li>
+    <li><b>Quais escolas são PEI.</b> As 22 identificadas em 29/12/2026, com carga de 7 ou 9 horas. Uma adesão ao programa em 2026 pode não aparecer.</li>
     <li><b>A comparação não mede o efeito do programa.</b> As escolas PEI podem diferir das demais em porte, perfil dos estudantes e condições anteriores à adesão. A diferença entre os dois grupos é uma associação.</li>
-    <li><b>Jornada.</b> O <a href="https://www.al.sp.gov.br/repositorio/legislacao/decreto/2022/decreto-66799-31.05.2022.html">Decreto nº 66.799/2022</a>, art. 2º, parágrafo único, prevê turnos com duração mínima de 7 horas. O portal da Seduc-SP separa as escolas PEI em 7 e 9 horas.</li>
+    <li><b>Jornada.</b> O Decreto nº 66.799/2022, art. 2º, parágrafo único, prevê turnos com duração mínima de 7 horas. As escolas PEI da URE têm 7 ou 9 horas.</li>
     <li><b>Frente ao esperado para o Inse.</b> Usa a média de Língua Portuguesa e Matemática e a mesma faixa da aba <a href="#inse">Descontado o Inse</a>. Por isso não muda quando se troca o componente.</li>
     <li><b>Turmas pequenas.</b> Com menos de 30 presentes, poucos estudantes mudam muito o percentual. Essas escolas trazem a marca "poucos presentes".</li>
-    <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado seguem a classificação do SARESP, aplicada à escala do Saeb. O Inep não adota essa classificação. A zona de fronteira é a parte do Básico formada pelos 25 pontos anteriores ao Adequado.</li><li><b>Fontes.</b> Saeb: Inep, Boletim da Escola, resultados finais, coletados em 28/12/2026. Inse por escola: Inep, edição 2023, a mais recente publicada por escola. Horas-aula diárias: Inep, Indicadores Educacionais, Censo Escolar 2021 a 2025. Escolas PEI: Seduc-SP, portal <a href="https://transparencia.educacao.sp.gov.br/Home/Programas">Transparência Educação</a>, consultado em 29/12/2026.</li></ul></section>
+    <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado seguem a classificação do SARESP, aplicada à escala do Saeb. O Inep não adota essa classificação. A zona de fronteira é a parte do Básico formada pelos 25 pontos anteriores ao Adequado.</li></ul></section>
   </div>
 
   <div class="aba" id="t-matrizes" hidden>
   <section class="card" style="display:flex;flex-direction:column;gap:10px">
-    <h3>Matrizes de referência do Saeb</h3><p>As matrizes de referência do Saeb listam os descritores, isto é, as habilidades que os itens da prova avaliam, organizados por tópico (Língua Portuguesa) ou tema (Matemática). O texto abaixo é o das matrizes de Língua Portuguesa e de Matemática publicadas pelo Inep, com a grafia original. A matriz diz o que a prova avalia; a escala de proficiência, mostrada na página de cada escola no painel público, descreve o que os estudantes de cada nível demonstram saber. A matriz não é o currículo: é um recorte dele para fins de avaliação.</p><p class="small muted">Fonte: Inep, <a href="https://download.inep.gov.br/educacao_basica/prova_brasil_saeb/menu_do_professor/o_que_cai_nas_provas/Matriz_de_Referencia_de_Lingua_Portuguesa.pdf">Matriz de Referência de Língua Portuguesa do Saeb</a> e <a href="https://download.inep.gov.br/educacao_basica/prova_brasil_saeb/menu_do_professor/o_que_cai_nas_provas/Matriz_de_Referencia_de_Matematica.pdf">Matriz de Referência de Matemática do Saeb</a>, consultadas em 29/12/2026. O Inep também publicou matrizes alinhadas à BNCC, que não estão reproduzidas aqui.</p><div id="m-corpo"></div>
+    <h3>Matrizes de referência do Saeb</h3><p>As matrizes de referência do Saeb listam os descritores, isto é, as habilidades que os itens da prova avaliam, organizados por tópico (Língua Portuguesa) ou tema (Matemática). O texto abaixo é o das matrizes de Língua Portuguesa e de Matemática publicadas pelo Inep, com a grafia original. A matriz diz o que a prova avalia; a escala de proficiência, mostrada na página de cada escola no painel público, descreve o que os estudantes de cada nível demonstram saber. A matriz não é o currículo: é um recorte dele para fins de avaliação.</p><p class="small muted">O Inep também publicou matrizes alinhadas à BNCC, que não estão reproduzidas aqui.</p><div id="m-corpo"></div>
   </section>
   </div>
 </div>
+<p class="wrap small" style="padding-top:0"><a href="https://github.com/DesafiosAI/painel-saeb-escolas#créditos-dos-dados">Créditos</a></p>
 <div id="p-tip" hidden></div>
 
 <script src="dados.js"></script>

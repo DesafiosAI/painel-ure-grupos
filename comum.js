@@ -35,6 +35,17 @@ window.UT = (function () {
     var n = rs.length, k = Math.round(n / 3);
     rs.slice().sort(function (a, b) { return b.idx - a.idx; }).forEach(function (r, i) { r.pos = i + 1; r.grupo = i < k ? 'destaque' : i >= n - k ? 'atencao' : 'inter'; });
   };
+  // cartão com o critério dos grupos; rs vazio (todas as etapas) mostra a regra sem os limites; pontos = [[etiqueta, regra]]
+  U.criterio = function (prova, rs, pontos) {
+    var REG = { destaque: 'Terço de maior índice', inter: 'Terço do meio', atencao: 'Terço de menor índice' };
+    return '<h2>Critério: como a escola entra em cada grupo</h2><p><b>Índice</b> é a média de dois percentuais no ' + prova + ' 2025: estudantes no Adequado e Avançado em Língua Portuguesa e em Matemática. As ' + window.JOR.nome() + ' com resultado na etapa são ordenadas por ele, da maior para a menor, e divididas em três partes:</p>' +
+      '<div class="tablewrap"><table><thead><tr><th style="min-width:0">Grupo</th><th class="l">Critério</th>' + (rs.length ? '<th>Escolas</th>' : '') + '</tr></thead><tbody>' +
+      ['destaque', 'inter', 'atencao'].map(function (g) {
+        var v = rs.filter(function (r) { return r.grupo === g; }).map(function (r) { return r.idx; }), a = Math.min.apply(null, v), b = Math.max.apply(null, v);
+        return '<tr><td style="min-width:0">' + U.tag(g) + '</td><td class="l" style="white-space:normal">' + REG[g] + (rs.length ? '<br><b class="num">' + (g === 'destaque' ? U.pct(a) + ' ou mais' : g === 'atencao' ? 'até ' + U.pct(b) : 'de ' + U.pct(a) + ' a ' + U.pct(b)) + '</b></td><td class="num">' + v.length + '</td>' : '</td>') + '</tr>';
+      }).join('') + '</tbody></table></div><p><b>Pontos de atenção.</b> São etiquetas que podem aparecer em qualquer grupo, até em destaque, e não mudam o grupo da escola:</p><ul class="critl">' +
+      pontos.map(function (p) { return '<li><span class="tag alerta">' + p[0] + '</span> <span>' + p[1] + '</span></li>'; }).join('') + '</ul><p class="small muted">Os grupos e as etiquetas são critérios deste painel, não do Inep nem da Seduc-SP.</p>';
+  };
   // tabela com ordenação pelo título da coluna; cols = [chave, título, valor]
   U.tabela = function (t, cols, esq, rs, st, linha) {
     t.tHead.innerHTML = '<tr>' + cols.map(function (c) { var o = st.sort === c[0] ? ' aria-sort="' + (st.dir > 0 ? 'ascending' : 'descending') + '"' : ''; return '<th' + (esq.indexOf(c[0]) >= 0 ? ' class="l"' : '') + '><button type="button" data-sort="' + c[0] + '"' + o + '>' + c[1] + '</button></th>'; }).join('') + '</tr>';

@@ -27,8 +27,7 @@
   function renderEtapa() {
     var et = state.etapa, rs = JOR.so(D.linhas.filter(function (r) { return r.etapa === et; })), por = { atencao: [], inter: [], destaque: [] };
     rs.forEach(function (r) { por[r.grupo].push(r); });
-    var maxA = Math.max.apply(null, por.atencao.map(function (r) { return r.idx; })), minD = Math.min.apply(null, por.destaque.map(function (r) { return r.idx; }));
-    $('s-frase').innerHTML = 'No ' + U.ETAPA[et] + ', <b>' + rs.length + '</b> ' + JOR.nome() + ' têm resultado no SARESP 2025. As <b>' + por.atencao.length + '</b> em atenção prioritária têm índice de até ' + pct(maxA) + ', e as <b>' + por.destaque.length + '</b> em destaque, de ' + pct(minD) + ' ou mais. Em atenção prioritária e também em queda desde 2024: <b>' + por.atencao.filter(function (r) { return r.dvar != null && r.dvar < 0; }).length + '</b>.' + JOR.aviso(rs.length);
+    $('s-frase').innerHTML = 'No ' + U.ETAPA[et] + ', <b>' + rs.length + '</b> ' + JOR.nome() + ' têm resultado no SARESP 2025. Em atenção prioritária e também em queda desde 2024: <b>' + por.atencao.filter(function (r) { return r.dvar != null && r.dvar < 0; }).length + '</b>.' + JOR.aviso(rs.length);
     var desc = { atencao: 'Terço inferior do índice entre as ' + JOR.nome() + '. Do menor para o maior.', inter: 'Terço do meio entre as ' + JOR.nome() + '. Do menor para o maior índice.', destaque: 'Terço superior do índice entre as ' + JOR.nome() + '. Do maior para o menor.' };
     $('s-cols').innerHTML = GS.map(function (g) {
       var l = por[g].slice().sort(function (a, b) { return g === 'destaque' ? b.idx - a.idx : a.idx - b.idx; });
@@ -81,6 +80,11 @@
   window.ABAS.saresp = function (etapa) {
     state.etapa = etapa; var t = etapa === 'TODAS';
     $('s-v-etapa').hidden = t; $('s-v-todas').hidden = !t;
+    $('s-crit').innerHTML = U.criterio('SARESP', t ? [] : JOR.so(D.linhas.filter(function (r) { return r.etapa === etapa; })), [
+      ['em queda', 'A média das variações de Língua Portuguesa e Matemática entre 2024 e 2025 é negativa.'],
+      ['Abaixo do Básico alto', '25% ou mais dos estudantes no nível Abaixo do Básico, na média dos dois componentes.'],
+      ['participação baixa', 'Menos de 80% dos estudantes fizeram a prova.'],
+      ['poucos avaliados', 'Menos de 30 estudantes avaliados: poucos deles já mudam bastante o percentual.']]);
     if (t) renderTodas(); else renderEtapa();
   };
 })();
