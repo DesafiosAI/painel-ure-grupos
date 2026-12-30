@@ -1,16 +1,17 @@
-// Navegação por abas (#grupos, #inse, #pei, #matrizes) com etapa compartilhada
+// Navegação por abas (#grupos, #saresp, #cruzamento, #inse, #pei, #matrizes) com etapa compartilhada
 (function () {
   'use strict';
-  var NOMES = ['grupos', 'inse', 'pei', 'matrizes'], etapa = '5EF';
+  var NOMES = ['grupos', 'saresp', 'cruzamento', 'inse', 'pei', 'matrizes'], etapa = '5EF';
+  // etapas que cada aba oferece
+  var ETS = { cruzamento: ['5EF', '9EF', 'TODAS'], grupos: ['5EF', '9EF', '3EM', 'TODAS'], saresp: ['2EF', '5EF', '9EF', 'TODAS'], inse: ['5EF', '9EF', '3EM', 'TODAS'], pei: ['5EF', '9EF', '3EM'], matrizes: [] };
   function $(id) { return document.getElementById(id); }
   function mostra() {
     var aba = location.hash.slice(1); if (NOMES.indexOf(aba) < 0) aba = 'grupos';
     NOMES.forEach(function (n) { $('t-' + n).hidden = n !== aba; });
     document.querySelectorAll('#abas a').forEach(function (a) { if (a.hash === '#' + aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('etapas').hidden = aba === 'matrizes';
-    // a aba PEI não tem a visão "Todas as etapas"
-    var e = aba === 'pei' && etapa === 'TODAS' ? '5EF' : etapa;
-    document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.hidden = aba === 'pei' && b.dataset.v === 'TODAS'; b.setAttribute('aria-pressed', b.dataset.v === e); });
+    var e = ETS[aba].indexOf(etapa) < 0 ? '5EF' : etapa;
+    document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.hidden = ETS[aba].indexOf(b.dataset.v) < 0; b.setAttribute('aria-pressed', b.dataset.v === e); });
     if (window.ABAS[aba]) window.ABAS[aba](e);
   }
   document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.addEventListener('click', function () { etapa = b.dataset.v; mostra(); }); });

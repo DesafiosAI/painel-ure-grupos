@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grupos de escolas no Saeb</title>
-<meta name="claude:search" content="Painel interno de uma regional de ensino sobre o Saeb 2025, em abas: grupos de escolas por resultado (atenção prioritária, intermediário, destaque), resultado descontado o nível socioeconômico (Inse), escolas do Programa Ensino Integral (PEI) e matrizes de referência. Escolhe-se a etapa e veem-se listas, gráficos e tabelas por escola, em tema claro e escuro.">
+<title>Painel interno: Saeb e SARESP</title>
+<meta name="claude:search" content="Painel interno de uma regional de ensino sobre o Saeb 2025 e o SARESP 2025, em abas: grupos de escolas por resultado em cada avaliação (atenção prioritária, intermediário, destaque), cruzamento das duas avaliações, resultado descontado o nível socioeconômico (Inse), escolas do Programa Ensino Integral (PEI) e matrizes de referência. Escolhe-se a etapa e veem-se listas, gráficos e tabelas por escola, em tema claro e escuro.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
@@ -138,19 +138,29 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .aba { display: flex; flex-direction: column; gap: 16px; } .aba > select { align-self: flex-start; }
 .tag.pei { border: 1px solid var(--accent); color: var(--accent); }
 @media (max-width: 480px) { .abas a { padding: 10px 9px; font-size: 14px; } }
+/* aba Saeb e SARESP */
+.fx { display: flex; gap: 2px; height: 38px; } .fx div { display: grid; place-items: center; min-width: 0; border-radius: 3px; font-size: 16px; }
+.f0 { background: var(--atencao); color: var(--surface); } .f1 { background: var(--atencao-bg); color: var(--atencao); box-shadow: inset 0 0 0 1px var(--atencao); } .f2 { background: var(--inter-bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--axis); } .f3 { background: var(--destaque-bg); color: var(--destaque); box-shadow: inset 0 0 0 1px var(--destaque); } .f4 { background: var(--destaque); color: var(--surface); }
+.fxl { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13.5px; } .fxl i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.duo { display: flex; flex-direction: column; gap: 2px; } .duo .b { display: grid; grid-template-columns: 54px minmax(0,1fr) 116px; gap: 8px; align-items: center; font-size: 12.5px; } .duo .trk { height: 9px; }
+#c-cruz th, #c-cruz td { text-align: center; white-space: normal; min-width: 0; padding: 8px 4px; } #c-cruz tbody th, #c-cruz thead tr + tr th:first-child { text-align: left; font-weight: 500; } #c-cruz td { font-size: 20px; } #c-cruz .tag { white-space: normal; }
+#c-cruz td.ig { font-weight: 600; } #c-cruz td.ig.atencao { background: var(--atencao-bg); color: var(--atencao); } #c-cruz td.ig.inter { background: var(--inter-bg); } #c-cruz td.ig.destaque { background: var(--destaque-bg); color: var(--destaque); }
+.seg button[hidden] + button { border-left: 0; }
+@media (max-width: 480px) { #c-cruz th, #c-cruz td { padding: 8px 2px; } #c-cruz .tag { font-size: 10.5px; padding: 1px 4px; } #c-cruz thead tr + tr th:first-child { min-width: 0; } }
+#c-disc { display: flex; flex-direction: column; gap: 10px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:8px">
-    <h1>Painel interno da URE: Saeb 2025</h1>
-    <p class="muted">Grupos de escolas por resultado, resultado descontado o Inse e escolas PEI, por etapa.</p>
-    <p class="aviso"><b>Uso interno da URE.</b> Os grupos, a comparação com o esperado e o recorte das escolas PEI são leituras de gestão feitas a partir de dados públicos do Inep e da Seduc-SP. Eles não constam do painel público das escolas.</p>
+    <h1>Painel interno da URE: Saeb e SARESP 2025</h1>
+    <p class="muted">Grupos de escolas em cada avaliação, cruzamento das duas, resultado descontado o Inse e escolas PEI, por etapa.</p>
+    <p class="aviso"><b>Uso interno da URE.</b> Os grupos, o cruzamento das avaliações, a comparação com o esperado e o recorte das escolas PEI são leituras de gestão feitas a partir de dados públicos do Inep e da Seduc-SP. Eles não constam do painel público das escolas.</p>
   </header>
-  <nav class="abas" id="abas" aria-label="Seções do painel"><a href="#grupos">Grupos por resultado</a><a href="#inse">Descontado o Inse</a><a href="#pei">Escolas PEI</a><a href="#matrizes">Matrizes</a></nav>
+  <nav class="abas" id="abas" aria-label="Seções do painel"><a href="#grupos">Grupos no Saeb</a><a href="#saresp">Grupos no SARESP</a><a href="#cruzamento">Saeb e SARESP</a><a href="#inse">Descontado o Inse</a><a href="#pei">Escolas PEI</a><a href="#matrizes">Matrizes do Saeb</a></nav>
   <div id="etapas">
     <div class="seg" id="seg-etapa" role="group" aria-label="Etapa">
-      <button type="button" data-v="5EF">5º ano EF</button><button type="button" data-v="9EF">9º ano EF</button><button type="button" data-v="3EM">Ensino Médio</button><button type="button" data-v="TODAS">Todas as etapas</button>
+      <button type="button" data-v="2EF">2º ano EF</button><button type="button" data-v="5EF">5º ano EF</button><button type="button" data-v="9EF">9º ano EF</button><button type="button" data-v="3EM">Ensino Médio</button><button type="button" data-v="TODAS">Todas as etapas</button>
     </div>
   </div>
 
@@ -188,6 +198,85 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <li><b>p.p. e pts.</b> A abreviação p.p. significa pontos percentuais, a diferença entre dois percentuais. A abreviação pts significa pontos da escala de proficiência do Saeb.</li>
       <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado seguem a classificação do SARESP, aplicada à escala do Saeb. O Inep não adota essa classificação.</li>
       <li><b>Fonte.</b> Boletim da Escola, Sistema Saeb do Inep, resultados finais de 2025, coletados em 28/12/2026. O índice, os grupos e os alertas são deste painel.</li>
+    </ul>
+  </section>
+  </div>
+
+  <div class="aba" id="t-cruzamento" hidden>
+  <main id="c-v-etapa" style="display:flex;flex-direction:column;gap:16px">
+    <section class="card">
+      <h2 id="c-achado"></h2>
+      <p id="c-frase"></p>
+      <div id="c-faixa" style="display:flex;flex-direction:column;gap:8px"></div>
+      <p class="small muted">Cada escola é classificada separadamente no Saeb 2025 e no SARESP 2025, pela posição que ocupa entre as escolas da URE: terço inferior é atenção prioritária, terço do meio é intermediário, terço superior é destaque. Esta aba mostra se as duas avaliações apontam para o mesmo grupo. “Atenção em uma” reúne as escolas em atenção prioritária em só uma das provas; “destaque em uma”, as que estão em destaque em uma e no intermediário na outra.</p>
+    </section>
+    <div class="cols" id="c-cols"></div>
+    <section class="card">
+      <h2>Onde as avaliações concordam e onde discordam</h2>
+      <div class="duas">
+        <div style="display:flex;flex-direction:column;gap:8px"><div class="tablewrap"><table id="c-cruz"><thead></thead><tbody></tbody></table></div>
+        <p class="small muted">Número de escolas em cada combinação. As células coloridas são as escolas no mesmo grupo nas duas avaliações.</p></div>
+        <div id="c-disc"></div>
+      </div>
+    </section>
+    <section class="card">
+      <h3 id="c-tab-titulo"></h3>
+      <p class="small muted">Clique no título de uma coluna para ordenar. O nome da escola abre a página dela no painel público do Saeb. Índice é a média, entre Língua Portuguesa e Matemática, do percentual de estudantes no Adequado e Avançado. A abreviação p.p. significa pontos percentuais, a diferença entre dois percentuais: passar de 40% para 45% é um aumento de 5 p.p.</p>
+      <div class="tablewrap"><table id="c-tabela"><thead></thead><tbody></tbody></table></div>
+      <p class="small" id="c-sem"></p>
+    </section>
+  </main>
+  <main id="c-v-todas" hidden style="display:flex;flex-direction:column;gap:16px">
+    <p id="c-frase-todas"></p>
+    <section class="card">
+      <h3>Grupo de cada escola nas duas avaliações e nas duas etapas</h3>
+      <p class="small muted">Ordenado pelo número de vezes em atenção prioritária. O traço indica etapa sem resultado em 2025 ou não ofertada.</p>
+      <div class="tablewrap"><table id="c-matriz"><thead><tr><th>Escola</th><th class="l">5º ano, Saeb</th><th class="l">5º ano, SARESP</th><th class="l">9º ano, Saeb</th><th class="l">9º ano, SARESP</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </main>
+  <section class="card notes">
+    <h3>Como ler esta aba</h3>
+    <ul class="small">
+      <li><b>Compare posições, não percentuais.</b> O Saeb e o SARESP usam a mesma escala no 5º e no 9º ano, mas são provas diferentes, aplicadas em datas diferentes e com participação diferente. Um índice menor no SARESP não significa que a escola piorou. Por isso o cruzamento usa o grupo e a posição da escola em cada avaliação.</li>
+      <li><b>A classificação é relativa à URE.</b> Sempre haverá um terço em atenção prioritária e um terço em destaque. Estar em destaque nas duas não significa ter atingido uma meta.</li>
+      <li><b>Repetição é um sinal mais firme.</b> Quando as duas avaliações apontam o mesmo grupo, é menos provável que o resultado seja oscilação de uma prova. Quando discordam, convém olhar participação, número de avaliados e resultado por componente antes de concluir.</li>
+      <li><b>Perto do limite.</b> A etiqueta marca a escola cujo índice está a até 2 p.p. do limite entre dois grupos. Nela, uma diferença pequena mudaria a classificação. O valor de 2 p.p. é uma convenção deste painel.</li>
+      <li><b>Outras etiquetas.</b> Em queda: a média das variações de LP e MT é negativa, no Saeb desde a edição anterior e no SARESP desde 2024. Abaixo do Básico alto nas duas: média de LP e MT de 25% ou mais em ambas. “Acima”, “dentro” e “abaixo do esperado” vêm da aba <a href="#inse">Descontado o Inse</a>, calculada só com o Saeb.</li>
+      <li><b>Etapas.</b> O cruzamento cobre o 5º e o 9º ano, as etapas com resultado comparável nas duas avaliações. O 2º ano aparece só na aba <a href="#saresp">Grupos no SARESP</a>, porque o Saeb não tem resultado por escola para ele neste painel. O Ensino Médio aparece só na aba <a href="#grupos">Grupos no Saeb</a>, porque nele a rede estadual aplicou o Provão Paulista, cujos microdados não trazem proficiência na escala.</li>
+      <li><b>Fontes.</b> Inep, Boletim da Escola, resultados finais do Saeb 2025; Seduc-SP, microdados do SARESP 2025. Os grupos e o cruzamento são deste painel.</li>
+    </ul>
+  </section>
+  </div>
+
+  <div class="aba" id="t-saresp" hidden>
+  <main id="s-v-etapa" style="display:flex;flex-direction:column;gap:16px">
+    <p id="s-frase"></p>
+    <div class="cols" id="s-cols"></div>
+    <section class="card">
+      <h3 id="s-tab-titulo"></h3>
+      <p class="small muted">Clique no título de uma coluna para ordenar. A+Av é o percentual de estudantes nos níveis Adequado e Avançado. AB é o percentual Abaixo do Básico. A abreviação p.p. significa pontos percentuais: é a diferença entre dois percentuais. Passar de 40% para 45% é um aumento de 5 p.p. A abreviação pts significa pontos da escala de proficiência do SARESP.</p>
+      <div class="tablewrap"><table id="s-tabela"><thead></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card"><h3>Escolas sem resultado em 2025 nesta etapa</h3><p class="small" id="s-sem"></p></section>
+  </main>
+  <main id="s-v-todas" hidden style="display:flex;flex-direction:column;gap:16px">
+    <p id="s-frase-todas"></p>
+    <section class="card">
+      <h3>Grupo de cada escola em cada etapa</h3>
+      <p class="small muted">Ordenado pelo número de etapas em atenção prioritária. O traço indica etapa sem resultado em 2025 ou não ofertada.</p>
+      <div class="tablewrap"><table id="s-matriz"><thead><tr><th>Escola</th><th class="l">2º ano EF</th><th class="l">5º ano EF</th><th class="l">9º ano EF</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </main>
+  <section class="card notes">
+    <h3>Como os grupos são formados</h3>
+    <ul class="small">
+      <li><b>Índice e grupos.</b> A regra é a mesma da aba <a href="#grupos">Grupos no Saeb</a>: média entre o percentual de Adequado e Avançado em Língua Portuguesa e em Matemática, com as escolas da etapa ordenadas e divididas em três partes. A classificação é relativa à própria URE. Estar em destaque não significa ter atingido uma meta.</li>
+      <li><b>Alertas.</b> Em queda: a média das variações de LP e MT entre 2024 e 2025 é negativa. Abaixo do Básico alto: média de LP e MT de 25% ou mais. Participação baixa: menos de 80%, critério deste painel e não regra do SARESP. Poucos avaliados: menos de 30 estudantes, o que torna o percentual instável. O SARESP não informa escolas similares, por isso esse alerta existe só no Saeb.</li>
+      <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado são a classificação do próprio SARESP. O Adequado começa, em Língua Portuguesa, em 125 pontos no 2º ano, 200 no 5º e 275 no 9º; em Matemática, em 175, 225 e 300.</li>
+      <li><b>2º ano.</b> A escala do 2º ano tem cortes próprios. Não compare os percentuais dele com os do 5º ou do 9º ano.</li>
+      <li><b>Ensino Médio.</b> Não está nesta aba: nele a prova foi o Provão Paulista, cujos microdados não trazem proficiência na escala.</li>
+      <li><b>Na fronteira.</b> Estudantes nos 25 pontos anteriores ao Adequado, contados nos microdados.</li>
+      <li><b>Fonte.</b> Microdados do SARESP 2024 e 2025, da Secretaria da Educação do Estado de São Paulo, obtidos da cópia pública no <a href="https://zenodo.org/records/22145688">Zenodo</a> porque o portal da Secretaria recusou o acesso automático. Só entram registros válidos, e só há médias e percentuais de grupos com 10 ou mais estudantes. O índice, os grupos e os alertas são deste painel.</li>
     </ul>
   </section>
   </div>
@@ -234,7 +323,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <section class="card notes">
     <h3>Como o esperado é calculado</h3>
     <ul class="small">
-      <li><b>Resultado.</b> Média entre o percentual de Adequado e Avançado em Língua Portuguesa e o mesmo percentual em Matemática. É o mesmo índice do aba de grupos.</li>
+      <li><b>Resultado.</b> Média entre o percentual de Adequado e Avançado em Língua Portuguesa e o mesmo percentual em Matemática. É o mesmo índice da aba de grupos.</li>
       <li><b>Esperado.</b> Valor da reta de regressão linear entre o Inse e o resultado, calculada em cada etapa só com as escolas da URE. É o resultado médio, dentro da própria URE, de uma escola com aquele Inse. Não é uma meta nem um parâmetro do Inep.</li>
       <li><b>Faixa do esperado.</b> Um desvio típico para cima ou para baixo da reta (erro-padrão da regressão). <span id="i-faixas"></span> Diferenças menores que isso ficam em “dentro do esperado”, porque não se distinguem da oscilação comum entre escolas. O corte é uma convenção deste painel.</li>
       <li id="i-modelo"></li>
@@ -244,7 +333,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     </ul>
     <h3>Limites</h3>
     <ul class="small">
-      <li><b>Inse de 2023.</b> É a edição mais recente que localizamos com a média numérica por escola. O boletim de 2025 traz só o nível, e 16 das 84 escolas comparáveis estão em nível diferente do de 2023. Por isso o Inse deste painel pode divergir do nível mostrado no aba de grupos.</li>
+      <li><b>Inse de 2023.</b> É a edição mais recente que localizamos com a média numérica por escola. O boletim de 2025 traz só o nível, e 16 das 84 escolas comparáveis estão em nível diferente do de 2023. Por isso o Inse deste painel pode divergir do nível mostrado na aba de grupos.</li>
       <li><b>Poucas escolas.</b> São de 40 a 46 por etapa, com Inse entre 4,62 e 5,58. Uma ou duas escolas atípicas deslocam a reta.</li>
       <li><b>Inse é da escola, não da etapa.</b> O mesmo valor é usado em todas as etapas que a escola oferta.</li>
       <li><b>O que sobra não é só trabalho da escola.</b> A diferença também reúne jornada, composição das turmas, rotatividade, quem compareceu à prova e acaso.</li>
@@ -293,11 +382,14 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <div id="p-tip" hidden></div>
 
 <script src="dados.js"></script>
+<script src="dados-saresp.js"></script>
 <script src="dados-inse.js"></script>
 <script src="dados-pei.js"></script>
 <script src="matriz.js"></script>
 <script src="comum.js"></script>
 <script src="grupos.js"></script>
+<script src="saresp.js"></script>
+<script src="cruzamento.js"></script>
 <script src="inse.js"></script>
 <script src="pei.js"></script>
 <script src="abas.js"></script>
