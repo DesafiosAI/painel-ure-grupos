@@ -9,6 +9,7 @@
     var aba = location.hash.slice(1); if (NOMES.indexOf(aba) < 0) aba = 'grupos';
     NOMES.forEach(function (n) { $('t-' + n).hidden = n !== aba; });
     document.querySelectorAll('#abas a').forEach(function (a) { if (a.hash === '#' + aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var at = document.querySelector('#abas [aria-current]'); if (at) $('abas').scrollLeft = at.offsetLeft - $('abas').offsetLeft - 16;
     $('etapas').hidden = aba === 'matrizes';
     var e = ETS[aba].indexOf(etapa) < 0 ? '5EF' : etapa;
     document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.hidden = ETS[aba].indexOf(b.dataset.v) < 0; b.setAttribute('aria-pressed', b.dataset.v === e); });

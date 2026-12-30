@@ -1,8 +1,7 @@
 // Aba "Grupos no SARESP": mesma regra da aba de grupos do Saeb, aplicada ao SARESP 2025
 (function () {
   'use strict';
-  // Preencher com o endereço do painel SARESP por escola (terminado em "#escola-") quando ele estiver no ar.
-  var PUBLICO = '';
+  var PUBLICO = 'https://desafiosai.github.io/painel-saeb-escolas/#saresp-';
   var D = window.SARESP, U = window.UT, ETS = ['2EF', '5EF', '9EF'], GS = ['atencao', 'inter', 'destaque'];
   var pct = U.pct, sinal = U.sinal, tag = U.tag, state = { etapa: '5EF', sort: 'idx', dir: -1 };
   function $(id) { return document.getElementById(id); }

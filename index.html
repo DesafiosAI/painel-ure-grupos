@@ -147,6 +147,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #c-cruz td.ig { font-weight: 600; } #c-cruz td.ig.atencao { background: var(--atencao-bg); color: var(--atencao); } #c-cruz td.ig.inter { background: var(--inter-bg); } #c-cruz td.ig.destaque { background: var(--destaque-bg); color: var(--destaque); }
 .seg button[hidden] + button { border-left: 0; }
 @media (max-width: 480px) { #c-cruz th, #c-cruz td { padding: 8px 2px; } #c-cruz .tag { font-size: 10.5px; padding: 1px 4px; } #c-cruz thead tr + tr th:first-child { min-width: 0; } }
+.irpara { display: flex; gap: 14px; font-size: 12.5px; } .irpara a::before { content: "Ver "; }
 #c-disc { display: flex; flex-direction: column; gap: 10px; }
 </style>
 </head>
@@ -208,7 +209,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <h2 id="c-achado"></h2>
       <p id="c-frase"></p>
       <div id="c-faixa" style="display:flex;flex-direction:column;gap:8px"></div>
-      <p class="small muted">Cada escola é classificada separadamente no Saeb 2025 e no SARESP 2025, pela posição que ocupa entre as escolas da URE: terço inferior é atenção prioritária, terço do meio é intermediário, terço superior é destaque. Esta aba mostra se as duas avaliações apontam para o mesmo grupo. “Atenção em uma” reúne as escolas em atenção prioritária em só uma das provas; “destaque em uma”, as que estão em destaque em uma e no intermediário na outra.</p>
+      <p class="small muted">O nome da escola abre o plano de ação dela; “Ver Saeb” e “Ver SARESP” abrem cada resultado. Cada escola é classificada separadamente no Saeb 2025 e no SARESP 2025, pela posição que ocupa entre as escolas da URE: terço inferior é atenção prioritária, terço do meio é intermediário, terço superior é destaque. Esta aba mostra se as duas avaliações apontam para o mesmo grupo. “Atenção em uma” reúne as escolas em atenção prioritária em só uma das provas; “destaque em uma”, as que estão em destaque em uma e no intermediário na outra.</p>
     </section>
     <div class="cols" id="c-cols"></div>
     <section class="card">
@@ -221,7 +222,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     </section>
     <section class="card">
       <h3 id="c-tab-titulo"></h3>
-      <p class="small muted">Clique no título de uma coluna para ordenar. O nome da escola abre a página dela no painel público do Saeb. Índice é a média, entre Língua Portuguesa e Matemática, do percentual de estudantes no Adequado e Avançado. A abreviação p.p. significa pontos percentuais, a diferença entre dois percentuais: passar de 40% para 45% é um aumento de 5 p.p.</p>
+      <p class="small muted">Clique no título de uma coluna para ordenar. O nome da escola abre o plano de ação dela, que usa as duas avaliações. Os links “Ver Saeb” e “Ver SARESP” abrem o resultado em cada uma. Índice é a média, entre Língua Portuguesa e Matemática, do percentual de estudantes no Adequado e Avançado. A abreviação p.p. significa pontos percentuais, a diferença entre dois percentuais: passar de 40% para 45% é um aumento de 5 p.p.</p>
       <div class="tablewrap"><table id="c-tabela"><thead></thead><tbody></tbody></table></div>
       <p class="small" id="c-sem"></p>
     </section>
@@ -254,7 +255,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <div class="cols" id="s-cols"></div>
     <section class="card">
       <h3 id="s-tab-titulo"></h3>
-      <p class="small muted">Clique no título de uma coluna para ordenar. A+Av é o percentual de estudantes nos níveis Adequado e Avançado. AB é o percentual Abaixo do Básico. A abreviação p.p. significa pontos percentuais: é a diferença entre dois percentuais. Passar de 40% para 45% é um aumento de 5 p.p. A abreviação pts significa pontos da escala de proficiência do SARESP.</p>
+      <p class="small muted">Clique no título de uma coluna para ordenar. O nome da escola abre a aba do SARESP na página dela. A+Av é o percentual de estudantes nos níveis Adequado e Avançado. AB é o percentual Abaixo do Básico. A abreviação p.p. significa pontos percentuais: é a diferença entre dois percentuais. Passar de 40% para 45% é um aumento de 5 p.p. A abreviação pts significa pontos da escala de proficiência do SARESP.</p>
       <div class="tablewrap"><table id="s-tabela"><thead></thead><tbody></tbody></table></div>
     </section>
     <section class="card"><h3>Escolas sem resultado em 2025 nesta etapa</h3><p class="small" id="s-sem"></p></section>
