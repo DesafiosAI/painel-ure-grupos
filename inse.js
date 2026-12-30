@@ -1,6 +1,7 @@
 // Aba "Descontado o Inse"
 (function () {
   'use strict';
+  var JOR = window.JOR;
   var D = window.INSE, PUBLICO = 'https://desafiosai.github.io/painel-saeb-escolas/#escola-';
   var ETS = ['5EF', '9EF', '3EM'], ETAPA = { '5EF': '5º ano do Ensino Fundamental', '9EF': '9º ano do Ensino Fundamental', '3EM': 'Ensino Médio' };
   var GS = ['acima', 'dentro', 'abaixo'], GR = { acima: ['▲', 'Acima do esperado'], dentro: ['●', 'Dentro do esperado'], abaixo: ['▼', 'Abaixo do esperado'] };
@@ -16,7 +17,7 @@
   function tag(g, t) { return '<span class="tag ' + g + '">' + GR[g][0] + ' ' + (t || GR[g][1]) + '</span>'; }
   function link(c) { return '<a class="nome" href="' + PUBLICO + c + '">' + esc(nome[c]) + '</a>'; }
   function pl(n, s, p) { return !n ? '<b>nenhuma</b> ' + s : '<b>' + n + '</b> ' + (n === 1 ? s : p); }
-  function da(et) { return D.linhas.filter(function (r) { return r.e === et && r.g; }); }
+  function da(et) { return JOR.so(D.linhas.filter(function (r) { return r.e === et && r.g; })); }
   D.linhas.forEach(function (r) {
     r.et = [];
     if (r.g && r.gm !== r.g) r.et.push('muda pela proficiência');
@@ -33,10 +34,10 @@
   }
   function grafico() {
     var box = $('i-graf'), W = box.clientWidth; if (!W) return;
-    var H = W < 520 ? 360 : 430, m = { l: 44, r: 12, t: 26, b: 44 }, M = D.modelo[state.etapa], rs = da(state.etapa);
-    var x0 = 4.55, x1 = 5.65, top = Math.max.apply(null, rs.map(function (r) { return r.idx; })), y1 = Math.ceil((Math.max(top, M.a + M.b * x1 + M.s) + 3) / 10) * 10;
+    var H = W < 520 ? 360 : 430, m = { l: 44, r: 12, t: 26, b: 44 }, M = D.modelo[state.etapa], A = M.a[JOR.atual], rs = da(state.etapa);
+    var x0 = 4.55, x1 = 5.65, top = Math.max.apply(null, rs.map(function (r) { return r.idx; })), y1 = Math.ceil((Math.max(top, A + M.b * x1 + M.s) + 3) / 10) * 10;
     var X = function (v) { return m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r); }, Y = function (v) { return H - m.b - v / y1 * (H - m.t - m.b); };
-    var R = function (v, k) { return Math.max(0, M.a + M.b * v + k * M.s); }, h = '', v, i;
+    var R = function (v, k) { return Math.max(0, A + M.b * v + k * M.s); }, h = '', v, i;
     for (v = 0; v <= y1; v += y1 > 50 ? 20 : 10) h += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text x="' + (m.l - 7) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '%</text>';
     for (v = 46; v <= 56; v += 2) h += '<text x="' + X(v / 10) + '" y="' + (H - m.b + 18) + '" text-anchor="middle">' + fn(v / 10, 1) + '</text>';
     var up = [], dn = [];
@@ -76,8 +77,8 @@
     var rs = da(state.etapa), M = D.modelo[state.etapa], por = {}, n = function (t, g) { return rs.filter(function (r) { return r.ter === t && r.g === g; }).length; };
     GS.forEach(function (g) { por[g] = rs.filter(function (r) { return r.g === g; }).sort(function (a, b) { return g === 'abaixo' ? a.dif - b.dif : b.dif - a.dif; }); });
     var at = rs.filter(function (r) { return r.ter === 'atencao'; }), atOk = at.filter(function (r) { return r.g !== 'abaixo'; });
-    $('i-achado').textContent = 'No ' + ETAPA[state.etapa] + ', ' + (at.length - atOk.length) + ' das ' + at.length + ' escolas em atenção prioritária estão abaixo da faixa esperada para o seu Inse';
-    $('i-frase').innerHTML = 'Das <b>' + rs.length + '</b> escolas com resultado e Inse, <b>' + por.acima.length + '</b> estão acima do esperado, <b>' + por.dentro.length + '</b> dentro e <b>' + por.abaixo.length + '</b> abaixo. O Inse explica cerca de <b>' + Math.round(M.r2 * 100) + '%</b> da diferença de resultado entre as escolas nesta etapa. A cada 0,1 ponto a mais de Inse, o resultado esperado sobe ' + f1(M.b / 10) + ' p.p. Das outras ' + atOk.length + ' escolas em atenção prioritária, <b>' + atOk.filter(function (r) { return r.dif < 0; }).length + '</b> também têm resultado menor que o esperado, mas dentro da faixa de oscilação comum.';
+    $('i-achado').textContent = 'No ' + ETAPA[state.etapa] + ', ' + (at.length - atOk.length) + ' das ' + at.length + ' ' + JOR.nome() + ' em atenção prioritária ' + (at.length - atOk.length === 1 ? 'está' : 'estão') + ' abaixo da faixa esperada para o seu Inse';
+    $('i-frase').innerHTML = 'Das <b>' + rs.length + '</b> ' + JOR.nome() + ' com resultado e Inse, <b>' + por.acima.length + '</b> ' + (por.acima.length === 1 ? 'está' : 'estão') + ' acima do esperado, <b>' + por.dentro.length + '</b> dentro e <b>' + por.abaixo.length + '</b> abaixo. O esperado é a reta das ' + JOR.nome() + '. Entre escolas da mesma jornada, o Inse explica cerca de <b>' + Math.round(M.r2 * 100) + '%</b> da diferença de resultado nesta etapa. A cada 0,1 ponto a mais de Inse, o resultado esperado sobe ' + f1(M.b / 10) + ' p.p. Em atenção prioritária, com resultado menor que o esperado, mas dentro da faixa de oscilação comum: <b>' + atOk.filter(function (r) { return r.dif < 0; }).length + '</b>.' + (rs.length < 20 ? ' São só ' + rs.length + ' escolas PEI: o esperado delas é menos preciso.' : '');
     $('i-leg').innerHTML = GS.map(function (g) { return '<span><svg viewBox="0 0 14 14">' + marca(g, 7, 7, 6) + ' fill="var(--' + g + ')"/></svg>' + GR[g][1] + '</span>'; }).join('') + '<span>Linha: esperado para o Inse. Faixa cinza: ± ' + f1(M.s) + ' p.p.</span>';
     escolhe();
 
@@ -100,7 +101,7 @@
       }).join('') + '</ul></section>';
     }).join('');
     renderTabela(rs);
-    var sem = D.linhas.filter(function (r) { return r.e === state.etapa && !r.g; });
+    var sem = D.linhas.filter(function (r) { return r.e === state.etapa && !r.g && JOR.de(r.cod) === JOR.atual; });
     $('i-sem').innerHTML = sem.length ? 'Sem Inse 2023 e, por isso, fora do cálculo: ' + sem.map(function (r) { return link(r.cod) + ' (resultado de ' + pct(r.idx) + ', grupo por resultado: ' + TER[r.ter].toLowerCase() + ')'; }).join(', ') + '.' : '';
   }
   var COLS = [
@@ -111,7 +112,7 @@
   ];
   function renderTabela(rs) {
     var t = $('i-tabela');
-    $('i-tab-titulo').textContent = 'Todas as escolas: ' + ETAPA[state.etapa] + ' (' + rs.length + ')';
+    $('i-tab-titulo').textContent = 'Todas as ' + JOR.nome() + ': ' + ETAPA[state.etapa] + ' (' + rs.length + ')';
     t.tHead.innerHTML = '<tr>' + COLS.map(function (c) { return '<th' + (c[0] === 'g' || c[0] === 'ter' ? ' class="l"' : '') + (state.sort === c[0] ? ' aria-sort="' + (state.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button type="button" data-sort="' + c[0] + '"' + (state.sort === c[0] ? ' aria-sort="' + (state.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + c[1] + '</button></th>'; }).join('') + '</tr>';
     var get = COLS.filter(function (c) { return c[0] === state.sort; })[0][2];
     t.tBodies[0].innerHTML = rs.slice().sort(function (a, b) { var x = get(a), y = get(b); return (typeof x === 'string' ? x.localeCompare(y, 'pt-BR') : x - y) * state.dir; }).map(function (r) {
@@ -124,11 +125,11 @@
 
   // ---------- todas as etapas ----------
   function renderTodas() {
-    var por = {}; D.linhas.forEach(function (r) { if (r.g) (por[r.cod] = por[r.cod] || {})[r.e] = r; });
+    var por = {}; JOR.so(D.linhas).forEach(function (r) { if (r.g) (por[r.cod] = por[r.cod] || {})[r.e] = r; });
     var conta = function (c, g) { return ETS.filter(function (e) { return por[c][e] && por[c][e].g === g; }).length; };
     var cods = Object.keys(por).sort(function (a, b) { return conta(b, 'abaixo') - conta(a, 'abaixo') || conta(a, 'acima') - conta(b, 'acima') || nome[a].localeCompare(nome[b], 'pt-BR'); });
     var q = function (g) { return cods.filter(function (c) { return conta(c, g) > 1; }).length; }, mult = cods.filter(function (c) { return Object.keys(por[c]).length > 1; }).length;
-    $('i-frase-todas').innerHTML = 'Das <b>' + cods.length + '</b> escolas com resultado e Inse, <b>' + mult + '</b> têm resultado em mais de uma etapa. Entre elas, ' + pl(q('abaixo'), 'está abaixo', 'estão abaixo') + ' do esperado em duas ou mais etapas e ' + pl(q('acima'), 'está acima', 'estão acima') + ' em duas ou mais. A repetição entre etapas é um sinal mais firme do que uma etapa isolada.';
+    $('i-frase-todas').innerHTML = 'Das <b>' + cods.length + '</b> ' + JOR.nome() + ' com resultado e Inse, <b>' + mult + '</b> têm resultado em mais de uma etapa. Entre elas, ' + pl(q('abaixo'), 'está abaixo', 'estão abaixo') + ' do esperado em duas ou mais etapas e ' + pl(q('acima'), 'está acima', 'estão acima') + ' em duas ou mais. A repetição entre etapas é um sinal mais firme do que uma etapa isolada.';
     $('i-matriz').tBodies[0].innerHTML = cods.map(function (c) {
       var a = por[c][Object.keys(por[c])[0]];
       return '<tr' + (c === state.sel ? ' style="background:var(--wash)"' : '') + '><td>' + link(c) + ' ' + selos(c) + '</td><td class="num">' + fn(a.inse, 2) + '</td>' + ETS.map(function (e) { var r = por[c][e]; return '<td class="l">' + (r ? tag(r.g, GR[r.g][1].replace(' do esperado', '')) + ' <span class="num small">' + dif(r.dif) + '</span>' : '<span class="muted">–</span>') + '</td>'; }).join('') + '</tr>';
@@ -136,13 +137,14 @@
   }
 
   function render() {
+    if (state.sel && JOR.de(state.sel) !== JOR.atual) { state.sel = ''; $('i-escola').value = ''; }
     var todas = state.etapa === 'TODAS'; $('i-v-etapa').hidden = todas; $('i-v-todas').hidden = !todas;
     if (todas) renderTodas(); else renderEtapa();
   }
   $('i-escola').innerHTML = '<option value="">Localizar escola…</option>' + Object.keys(nome).sort(function (a, b) { return nome[a].localeCompare(nome[b], 'pt-BR'); }).map(function (c) { return '<option value="' + c + '">' + esc(nome[c]) + '</option>'; }).join('');
-  $('i-escola').addEventListener('change', function () { state.sel = this.value; if (state.etapa === 'TODAS') renderTodas(); else escolhe(); });
+  $('i-escola').addEventListener('change', function () { state.sel = this.value; if (state.sel && JOR.de(state.sel) !== JOR.atual) return JOR.muda(JOR.de(state.sel)); if (state.etapa === 'TODAS') renderTodas(); else escolhe(); });
   $('i-faixas').textContent = 'Equivale a ' + ETS.map(function (e) { return f1(D.modelo[e].s) + ' p.p. no ' + ETAPA[e]; }).join('; ') + '.';
-  $('i-modelo').innerHTML = '<b>Força da relação.</b> O Inse explica ' + ETS.map(function (e) { return Math.round(D.modelo[e].r2 * 100) + '% da variação no ' + ETAPA[e]; }).join('; ') + '. O restante vem de outros fatores. No 9º ano a relação é mais fraca, e o esperado, menos preciso.';
+  $('i-modelo').innerHTML = '<b>Força da relação.</b> Entre escolas da mesma jornada, o Inse explica ' + ETS.map(function (e) { return Math.round(D.modelo[e].r2 * 100) + '% da variação no ' + ETAPA[e]; }).join('; ') + '. O restante vem de outros fatores.';
   window.ABAS.inse = function (etapa) { state.etapa = etapa; render(); };
   var larg = 0; new ResizeObserver(function () { var w = $('i-graf').clientWidth; if (w && w !== larg) { larg = w; grafico(); } }).observe($('i-graf'));
 })();

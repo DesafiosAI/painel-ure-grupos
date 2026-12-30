@@ -1,6 +1,7 @@
 // Aba "Saeb e SARESP": em que grupo cada escola está nas duas avaliações (5º e 9º ano, 2025)
 (function () {
   'use strict';
+  var JOR = window.JOR;
   var PUBLICO = 'https://desafiosai.github.io/painel-saeb-escolas/#', PERTO = 2;
   var U = window.UT, pct = U.pct, tag = U.tag, GS = ['atencao', 'inter', 'destaque'], ETS = ['5EF', '9EF'];
   var CURTO = { atencao: 'atenção prioritária', inter: 'intermediário', destaque: 'destaque' };
@@ -22,16 +23,16 @@
     return l;
   }
   var X = {}, SO = {};
-  ETS.forEach(function (e) {
-    var da = function (F) { return F.linhas.filter(function (r) { return r.etapa === e; }); }, a = da(window.URE), b = da(window.SARESP), ix = {}, la = limites(a), lb = limites(b);
+  ETS.forEach(function (e) { JOR.TODAS.forEach(function (j) {
+    var da = function (F) { return JOR.so(F.linhas.filter(function (r) { return r.etapa === e; }), j); }, a = da(window.URE), b = da(window.SARESP), ix = {}, la = limites(a), lb = limites(b);
     var perto = function (r, l) { return l.some(function (v) { return Math.abs(r.idx - v) <= PERTO; }); };
     b.forEach(function (r) { ix[r.cod] = r; });
-    X[e] = a.filter(function (r) { return ix[r.cod]; }).map(function (r) {
+    X[e + j] = a.filter(function (r) { return ix[r.cod]; }).map(function (r) {
       var s = ix[r.cod];
       return { cod: r.cod, a: r, b: s, sit: situacao(r.grupo, s.grupo), na: a.length, nb: b.length, rk: r.pos / a.length + s.pos / b.length, pa: perto(r, la), pb: perto(s, lb) };
     });
-    SO[e] = a.length + b.length - 2 * X[e].length;
-  });
+    SO[e + j] = a.length + b.length - 2 * X[e + j].length;
+  }); });
 
   function lista(v) { return v.map(function (x) { return link(x.cod); }).join(', '); }
   function barra(rot, r, n, g) {
@@ -49,11 +50,11 @@
   function pl(n, s, p) { return n === 1 ? s : p; }
 
   function renderEtapa() {
-    var xs = X[state.etapa], n = xs.length, por = SIT.map(function (_, i) { return xs.filter(function (x) { return x.sit === i; }); });
+    var xs = X[state.etapa + JOR.atual], n = xs.length, por = SIT.map(function (_, i) { return xs.filter(function (x) { return x.sit === i; }); });
     var cel = function (g, h) { return xs.filter(function (x) { return x.a.grupo === g && x.b.grupo === h; }); };
     var op = cel('atencao', 'destaque').concat(cel('destaque', 'atencao')), conc = por[0].length + por[2].length + por[4].length;
-    $('c-achado').textContent = 'No ' + U.ETAPA[state.etapa] + ', ' + por[0].length + ' ' + pl(por[0].length, 'escola está', 'escolas estão') + ' em atenção prioritária no Saeb e também no SARESP';
-    $('c-frase').innerHTML = 'Das <b>' + n + '</b> escolas com resultado nas duas avaliações em 2025, <b>' + conc + '</b> ficam no mesmo grupo em ambas: <b>' + por[0].length + '</b> em atenção prioritária, <b>' + por[2].length + '</b> no intermediário e <b>' + por[4].length + '</b> em destaque. Nas outras <b>' + (n - conc) + '</b>, as avaliações discordam.';
+    $('c-achado').textContent = 'No ' + U.ETAPA[state.etapa] + ', ' + por[0].length + ' ' + (JOR.atual === 'pei' ? pl(por[0].length, 'escola PEI está', 'escolas PEI estão') : pl(por[0].length, 'escola de tempo parcial está', 'escolas de tempo parcial estão')) + ' em atenção prioritária no Saeb e também no SARESP';
+    $('c-frase').innerHTML = 'Das <b>' + n + '</b> ' + JOR.nome() + ' com resultado nas duas avaliações em 2025, <b>' + conc + '</b> ficam no mesmo grupo em ambas: <b>' + por[0].length + '</b> em atenção prioritária, <b>' + por[2].length + '</b> no intermediário e <b>' + por[4].length + '</b> em destaque. Nas outras <b>' + (n - conc) + '</b>, as avaliações discordam.' + JOR.aviso(n);
     $('c-faixa').innerHTML = '<div class="fx">' + por.map(function (v, i) { return v.length ? '<div class="f' + i + '" style="flex:' + v.length + ' 1 0"><b class="num">' + v.length + '</b></div>' : ''; }).join('') + '</div><ul class="fxl">' + por.map(function (v, i) { return '<li><i class="f' + i + '"></i>' + SIT[i] + ' <b class="num">' + v.length + '</b></li>'; }).join('') + '</ul>';
     var desc = ['Terço inferior no Saeb e no SARESP. Primeiro, as que têm as piores posições somadas.', '', 'Terço do meio no Saeb e no SARESP. Primeiro, as que têm as piores posições somadas.', '', 'Terço superior no Saeb e no SARESP. Primeiro, as que têm as melhores posições somadas.'];
     $('c-cols').innerHTML = [0, 2, 4].map(function (i) {
@@ -79,7 +80,7 @@
       return '<div><h3>' + b[0] + ' (' + b[1].length + ')</h3><p class="small">' + (i ? lista(b[1]) : b[1].map(function (x) { return link(x.cod) + ' (Saeb: ' + CURTO[x.a.grupo] + '; SARESP: ' + CURTO[x.b.grupo] + ')'; }).join(', ')) + '.</p></div>';
     }).join('');
     renderTabela(xs);
-    $('c-sem').textContent = SO[state.etapa] ? SO[state.etapa] + ' escolas têm resultado em só uma das avaliações e não entram nesta aba.' : 'Todas as escolas com resultado em uma das avaliações nesta etapa também têm na outra.';
+    $('c-sem').textContent = SO[state.etapa + JOR.atual] ? 'Com resultado em só uma das avaliações e, por isso, fora desta aba: ' + SO[state.etapa + JOR.atual] + '.' : 'Todas as ' + JOR.nome() + ' com resultado em uma das avaliações nesta etapa também têm na outra.';
   }
 
   var COLS = [
@@ -90,20 +91,20 @@
     ['pt', 'Perto do limite', function (x) { return (x.pa ? 1 : 0) + (x.pb ? 1 : 0); }]
   ];
   function renderTabela(xs) {
-    $('c-tab-titulo').textContent = 'Todas as escolas: ' + U.ETAPA[state.etapa] + ' (' + xs.length + ')';
+    $('c-tab-titulo').textContent = 'Todas as ' + JOR.nome() + ': ' + U.ETAPA[state.etapa] + ' (' + xs.length + ')';
     U.tabela($('c-tabela'), COLS, ['ord', 'ga', 'gb', 'pt'], xs, state, function (x) {
       return '<tr><td>' + link(x.cod) + ' ' + selos(x.cod) + provas(x.cod) + '</td><td class="l">' + sitTag(x.sit) + '</td><td class="l">' + tag(x.a.grupo) + '</td><td class="num"><b>' + pct(x.a.idx) + '</b></td><td class="num">' + U.sinal(x.a.dvar) + '</td><td class="l">' + tag(x.b.grupo) + '</td><td class="num"><b>' + pct(x.b.idx) + '</b></td><td class="num">' + U.sinal(x.b.dvar) + '</td><td class="l">' + (x.pa && x.pb ? 'nas duas' : x.pa ? 'no Saeb' : x.pb ? 'no SARESP' : '<span class="muted">–</span>') + '</td></tr>';
     });
   }
 
   function renderTodas() {
-    var por = {}; ETS.forEach(function (e) { X[e].forEach(function (x) { (por[x.cod] = por[x.cod] || {})[e] = x; }); });
+    var por = {}; ETS.forEach(function (e) { X[e + JOR.atual].forEach(function (x) { (por[x.cod] = por[x.cod] || {})[e] = x; }); });
     var cods = Object.keys(por), conta = function (c, g) { return ETS.reduce(function (s, e) { var x = por[c][e]; return s + (x ? (x.a.grupo === g) + (x.b.grupo === g) : 0); }, 0); };
     var tot = function (c) { return Object.keys(por[c]).length * 2; };
     cods.sort(function (a, b) { return conta(b, 'atencao') - conta(a, 'atencao') || conta(a, 'destaque') - conta(b, 'destaque') || U.nome[a].localeCompare(U.nome[b], 'pt-BR'); });
     var duas = cods.filter(function (c) { return tot(c) === 4; }), cheio = function (g) { return duas.filter(function (c) { return conta(c, g) === 4; }); }, A = cheio('atencao'), De = cheio('destaque');
     var alguma = cods.filter(function (c) { return ETS.some(function (e) { return por[c][e] && por[c][e].sit === 0; }); }).length;
-    $('c-frase-todas').innerHTML = '<b>' + alguma + '</b> escolas estão em atenção prioritária nas duas avaliações em pelo menos uma etapa. Entre as <b>' + duas.length + '</b> que têm 5º e 9º ano avaliados, ' + (A.length ? '<b>' + A.length + '</b> ' + pl(A.length, 'está', 'estão') + ' em atenção nas duas avaliações e nas duas etapas (' + lista(A.map(function (c) { return { cod: c }; })) + ')' : 'nenhuma está em atenção nas duas avaliações e nas duas etapas') + ' e ' + (De.length ? '<b>' + De.length + '</b> ' + pl(De.length, 'está', 'estão') + ' em destaque nas quatro posições (' + lista(De.map(function (c) { return { cod: c }; })) + ')' : 'nenhuma está em destaque nas quatro posições') + '.';
+    $('c-frase-todas').innerHTML = 'Entre as ' + JOR.nome() + ', <b>' + alguma + '</b> ' + pl(alguma, 'está', 'estão') + ' em atenção prioritária nas duas avaliações em pelo menos uma etapa. Das <b>' + duas.length + '</b> que têm 5º e 9º ano avaliados, ' + (A.length ? '<b>' + A.length + '</b> ' + pl(A.length, 'está', 'estão') + ' em atenção nas duas avaliações e nas duas etapas (' + lista(A.map(function (c) { return { cod: c }; })) + ')' : 'nenhuma está em atenção nas duas avaliações e nas duas etapas') + ' e ' + (De.length ? '<b>' + De.length + '</b> ' + pl(De.length, 'está', 'estão') + ' em destaque nas quatro posições (' + lista(De.map(function (c) { return { cod: c }; })) + ')' : 'nenhuma está em destaque nas quatro posições') + '.';
     $('c-matriz').tBodies[0].innerHTML = cods.map(function (c) {
       return '<tr><td>' + link(c) + ' ' + selos(c) + provas(c) + '</td>' + ETS.map(function (e) { var x = por[c][e]; return x ? '<td class="l">' + tag(x.a.grupo) + '</td><td class="l">' + tag(x.b.grupo) + '</td>' : '<td class="l muted">–</td><td class="l muted">–</td>'; }).join('') + '</tr>';
     }).join('');

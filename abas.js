@@ -10,12 +10,15 @@
     NOMES.forEach(function (n) { $('t-' + n).hidden = n !== aba; });
     document.querySelectorAll('#abas a').forEach(function (a) { if (a.hash === '#' + aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var at = document.querySelector('#abas [aria-current]'); if (at) $('abas').scrollLeft = at.offsetLeft - $('abas').offsetLeft - 16;
-    $('etapas').hidden = aba === 'matrizes';
+    $('etapas').hidden = aba === 'matrizes'; $('jornada').hidden = aba === 'matrizes' || aba === 'pei';
+    document.querySelectorAll('#seg-jor button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.j === window.JOR.atual); });
     var e = ETS[aba].indexOf(etapa) < 0 ? '5EF' : etapa;
     document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.hidden = ETS[aba].indexOf(b.dataset.v) < 0; b.setAttribute('aria-pressed', b.dataset.v === e); });
     if (window.ABAS[aba]) window.ABAS[aba](e);
   }
   document.querySelectorAll('#seg-etapa button').forEach(function (b) { b.addEventListener('click', function () { etapa = b.dataset.v; mostra(); }); });
+  window.JOR.muda = function (j) { window.JOR.atual = j; mostra(); };
+  document.querySelectorAll('#seg-jor button').forEach(function (b) { b.addEventListener('click', function () { window.JOR.muda(b.dataset.j); }); });
   window.addEventListener('hashchange', mostra);
   // ---------- matrizes de referência ----------
   function matrizHtml(abre) {

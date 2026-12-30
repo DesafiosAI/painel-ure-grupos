@@ -1,6 +1,7 @@
 // Aba "Grupos por resultado"
 (function () {
   'use strict';
+  var JOR = window.JOR;
   var D = window.URE, PUBLICO = 'https://desafiosai.github.io/painel-saeb-escolas/#escola-';
   var ETAPA = { '5EF': '5º ano do Ensino Fundamental', '9EF': '9º ano do Ensino Fundamental', '3EM': 'Ensino Médio' };
   var GR = { atencao: ['▼ Atenção prioritária', 'Atenção prioritária'], inter: ['● Intermediário', 'Intermediário'], destaque: ['▲ Destaque', 'Destaque'] };
@@ -19,30 +20,29 @@
     r.idx = (r.lp.adeq + r.mt.adeq) / 2;
     r.abm = (r.lp.ab + r.mt.ab) / 2;
     r.dvar = media(r.lp.dAdeq, r.mt.dAdeq);
-    r.dsim = r.lp.dSim == null || r.mt.dSim == null ? null : r.lp.dSim + r.mt.dSim;
+    r.dsim = r.lp.dComp == null || r.mt.dComp == null ? null : r.lp.dComp + r.mt.dComp;
     r.nFront = r.lp.nFront + r.mt.nFront;
     r.alertas = [];
     if (r.dvar != null && r.dvar < 0) r.alertas.push('em queda');
     if (r.abm >= 25) r.alertas.push('Abaixo do Básico alto');
-    if (r.dsim != null && r.dsim < 0) r.alertas.push('abaixo das similares');
+    if (r.dsim != null && r.dsim < 0) r.alertas.push('abaixo das comparáveis');
     if (r.part < 85) r.alertas.push('participação em risco');
   });
   ['5EF', '9EF', '3EM'].forEach(function (et) {
-    var rs = D.linhas.filter(function (r) { return r.etapa === et; }).sort(function (a, b) { return b.idx - a.idx; }), n = rs.length;
-    rs.forEach(function (r, i) { r.pos = i + 1; r.grupo = i < Math.round(n / 3) ? 'destaque' : i >= n - Math.round(n / 3) ? 'atencao' : 'inter'; });
+    JOR.TODAS.forEach(function (j) { window.UT.agrupa(JOR.so(D.linhas.filter(function (r) { return r.etapa === et; }), j)); });
   });
   function extra(r) { return selos(r.cod) + posicao(r.cod, r.etapa); }
   function tag(g) { return '<span class="tag ' + g + '">' + GR[g][0] + '</span>'; }
   function link(cod) { return '<a class="nome" href="' + PUBLICO + cod + '">' + esc(nome[cod]) + '</a>'; }
 
   function renderEtapa() {
-    var rs = D.linhas.filter(function (r) { return r.etapa === state.etapa; });
+    var rs = JOR.so(D.linhas.filter(function (r) { return r.etapa === state.etapa; }));
     var por = { atencao: [], inter: [], destaque: [] };
     rs.forEach(function (r) { por[r.grupo].push(r); });
     var lim = function (g) { var v = por[g].map(function (r) { return r.idx; }); return v.length ? [Math.min.apply(null, v), Math.max.apply(null, v)] : null; };
     var la = lim('atencao'), ld = lim('destaque');
-    $('g-frase').innerHTML = rs.length ? 'No ' + ETAPA[state.etapa] + ', <b>' + rs.length + '</b> escolas têm resultado em 2025. As <b>' + por.atencao.length + '</b> em atenção prioritária têm índice de até ' + pct(la[1]) + ', e as <b>' + por.destaque.length + '</b> em destaque, de ' + pct(ld[0]) + ' ou mais. Entre as de atenção prioritária, <b>' + por.atencao.filter(function (r) { return r.alertas.indexOf('em queda') >= 0; }).length + '</b> também estão em queda.' : 'Sem escolas com resultado nesta etapa.';
-    var desc = { atencao: 'Terço inferior do índice. Do menor para o maior.', inter: 'Terço do meio. Do menor para o maior índice.', destaque: 'Terço superior do índice. Do maior para o menor.' };
+    $('g-frase').innerHTML = rs.length ? 'No ' + ETAPA[state.etapa] + ', <b>' + rs.length + '</b> ' + JOR.nome() + ' têm resultado em 2025. As <b>' + por.atencao.length + '</b> em atenção prioritária têm índice de até ' + pct(la[1]) + ', e as <b>' + por.destaque.length + '</b> em destaque, de ' + pct(ld[0]) + ' ou mais. Em atenção prioritária e também em queda: <b>' + por.atencao.filter(function (r) { return r.alertas.indexOf('em queda') >= 0; }).length + '</b>.' + JOR.aviso(rs.length) : 'Sem escolas com resultado nesta etapa.';
+    var desc = { atencao: 'Terço inferior do índice entre as ' + JOR.nome() + '. Do menor para o maior.', inter: 'Terço do meio entre as ' + JOR.nome() + '. Do menor para o maior índice.', destaque: 'Terço superior do índice entre as ' + JOR.nome() + '. Do maior para o menor.' };
     $('g-cols').innerHTML = ['atencao', 'inter', 'destaque'].map(function (g) {
       var l = por[g].slice().sort(function (a, b) { return g === 'destaque' ? b.idx - a.idx : a.idx - b.idx; });
       return '<section class="card grupo g-' + g + '"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>' + GR[g][1] + '</h2><span class="conta num">' + l.length + '</span></div><p class="small muted">' + desc[g] + '</p><ul class="lista">' +
@@ -52,8 +52,8 @@
         }).join('') + '</ul></section>';
     }).join('');
     renderTabela(rs);
-    var sem = D.sem2025.filter(function (x) { return x[1] === state.etapa; });
-    $('g-sem').innerHTML = sem.length ? 'Tiveram resultado em 2023 e não em 2025, e por isso não entram nos grupos: ' + sem.map(function (x) { return link(x[0]); }).join(', ') + '. As causas possíveis são participação abaixo de 80%, menos de 10 presentes ou o fim da oferta da etapa.' : 'Todas as escolas com resultado em 2023 nesta etapa também têm resultado em 2025.';
+    var sem = D.sem2025.filter(function (x) { return x[1] === state.etapa && JOR.de(x[0]) === JOR.atual; });
+    $('g-sem').innerHTML = sem.length ? 'Tiveram resultado em 2023 e não em 2025, e por isso não entram nos grupos: ' + sem.map(function (x) { return link(x[0]); }).join(', ') + '. As causas possíveis são participação abaixo de 80%, menos de 10 presentes ou o fim da oferta da etapa.' : 'Todas as ' + JOR.nome() + ' com resultado em 2023 nesta etapa também têm resultado em 2025.';
   }
 
   var COLS = [
@@ -66,7 +66,7 @@
     ['lpab', 'LP AB', function (r) { return r.lp.ab; }],
     ['mtab', 'MT AB', function (r) { return r.mt.ab; }],
     ['nf', 'Na fronteira, LP + MT (est.)', function (r) { return r.nFront; }],
-    ['dsim', 'Pontos frente às similares, LP + MT', function (r) { return r.dsim; }],
+    ['dsim', 'Pontos frente às comparáveis, LP + MT', function (r) { return r.dsim; }],
     ['part', 'Participação', function (r) { return r.part; }],
     ['pei', 'PEI', function (r) { return window.PEI[r.cod] || 0; }],
     ['dif', 'Frente ao esperado para o Inse', function (r) { var x = window.POS[r.cod + r.etapa]; return x ? x.dif : null; }],
@@ -74,7 +74,7 @@
   ];
   function renderTabela(rs) {
     var t = $('g-tabela');
-    $('g-tab-titulo').textContent = 'Todas as escolas com resultado: ' + ETAPA[state.etapa] + ' (' + rs.length + ')';
+    $('g-tab-titulo').textContent = 'Todas as ' + JOR.nome() + ' com resultado: ' + ETAPA[state.etapa] + ' (' + rs.length + ')';
     t.tHead.innerHTML = '<tr>' + COLS.map(function (c) {
       return '<th' + (['grupo', 'pei', 'dif'].indexOf(c[0]) >= 0 ? ' class="l"' : '') + '><button type="button" data-sort="' + c[0] + '"' + (state.sort === c[0] ? ' aria-sort="' + (state.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + c[1] + '</button></th>';
     }).join('') + '</tr>';
@@ -95,12 +95,12 @@
 
   function renderTodas() {
     var por = {};
-    D.linhas.forEach(function (r) { (por[r.cod] = por[r.cod] || {})[r.etapa] = r; });
+    JOR.so(D.linhas).forEach(function (r) { (por[r.cod] = por[r.cod] || {})[r.etapa] = r; });
     var cods = Object.keys(por).map(Number), conta = function (c, g) { return ['5EF', '9EF', '3EM'].filter(function (e) { return por[c][e] && por[c][e].grupo === g; }).length; };
     cods.sort(function (a, b) { return conta(b, 'atencao') - conta(a, 'atencao') || conta(a, 'destaque') - conta(b, 'destaque') || nome[a].localeCompare(nome[b], 'pt-BR'); });
     var todasAt = cods.filter(function (c) { var n = Object.keys(por[c]).length; return conta(c, 'atencao') === n; }).length;
     var todasDe = cods.filter(function (c) { var n = Object.keys(por[c]).length; return conta(c, 'destaque') === n; }).length;
-    $('g-frase-todas').innerHTML = 'Das <b>' + cods.length + '</b> escolas com resultado em 2025, <b>' + todasAt + '</b> estão em atenção prioritária em todas as etapas que ofertam e <b>' + todasDe + '</b> estão em destaque em todas.';
+    $('g-frase-todas').innerHTML = 'Das <b>' + cods.length + '</b> ' + JOR.nome() + ' com resultado em 2025, em atenção prioritária em todas as etapas que ofertam: <b>' + todasAt + '</b>. Em destaque em todas: <b>' + todasDe + '</b>.';
     $('g-matriz').tBodies[0].innerHTML = cods.map(function (c) {
       return '<tr><td>' + link(c) + ' ' + selos(c) + '</td>' + ['5EF', '9EF', '3EM'].map(function (e) { var r = por[c][e]; return '<td class="l">' + (r ? tag(r.grupo) + ' <span class="muted num small">' + pct(r.idx) + '</span>' : '<span class="muted">–</span>') + '</td>'; }).join('') + '</tr>';
     }).join('');
