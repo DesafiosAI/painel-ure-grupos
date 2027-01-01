@@ -83,6 +83,13 @@
       .concat([21, 23, 25].map(function (y) { return { k: 'v' + y, t: '20' + y, v: function (r) { return r['v' + y]; }, h: function (r) { return pct(r['v' + y]); } }; }))
       .concat([{ k: 'dd', t: '2023 a 2025 (p.p.)', v: function (r) { return r.v23 == null || r.v25 == null ? null : r.v25 - r.v23; }, h: function (r) { return r.v23 == null || r.v25 == null ? '–' : sinal(r.v25 - r.v23); } }]), per, sp);
   }
+  // lista atual: as 22 da comparação de 2025 e as 13 que hoje também são PEI
+  (function () {
+    var L = D.pei.map(function (e) { return { cod: e[0], h: e[1], c: 1 }; }).concat(Object.keys(window.PEI_HOJE).map(function (k) { return { cod: +k, h: window.PEI_HOJE[k], c: 0 }; }));
+    tabela($('p-lista'), [{ k: 'nome', t: 'Escola', v: function (r) { return nome[r.cod]; }, h: function (r) { return link(r.cod); } },
+      { k: 'h', t: 'Carga PEI', v: function (r) { return r.h; }, h: function (r) { return r.h + ' h'; } },
+      { k: 'c', l: 1, t: 'Grupo na comparação de 2025', v: function (r) { return r.c; }, h: function (r) { return r.c ? 'PEI' : '<span class="tag alerta">tempo parcial</span>'; } }], L, { k: 'nome', d: 1 });
+  })();
   liga('p-s-c', 'c', render);
   window.ABAS.pei = function (etapa) { state.et = etapa; render(); };
 })();

@@ -1,6 +1,7 @@
 // Dados cruzados entre as abas: selo PEI e posição frente ao esperado para o Inse
 window.ABAS = {}; window.PEI = {}; window.POS = {};
 window.DPEI.pei.forEach(function (e) { window.PEI[e[0]] = e[1]; });
+// A comparação usa as 22 PEI que já tinham jornada ampliada em 2025; as de PEI_HOJE só aparecem na lista e no selo.
 // Jornada: PEI só se compara com PEI, tempo parcial só com tempo parcial (os botões do alto trocam JOR.atual)
 window.JOR = { atual: 'parc', TODAS: ['parc', 'pei'], NOME: { parc: 'escolas de tempo parcial', pei: 'escolas PEI' },
   de: function (cod) { return window.PEI[cod] ? 'pei' : 'parc'; },
@@ -13,7 +14,7 @@ window.JOR = { atual: 'parc', TODAS: ['parc', 'pei'], NOME: { parc: 'escolas de 
   ['lp', 'mt'].forEach(function (c) { var s = 0, n = 0; (v || []).forEach(function (x) { s += x[c].media * x.pres; n += x.pres; }); r[c].dComp = v ? r[c].media - s / n : null; });
 }); });
 window.INSE.linhas.forEach(function (r) { if (r.g) window.POS[r.cod + r.e] = r; });
-function selos(cod) { return window.PEI[cod] ? '<span class="tag pei">PEI ' + window.PEI[cod] + ' h</span>' : ''; }
+function selos(cod) { return window.PEI[cod] ? '<span class="tag pei">PEI ' + window.PEI[cod] + ' h</span>' : window.PEI_HOJE[cod] ? '<span class="tag alerta">PEI hoje, ' + window.PEI_HOJE[cod] + ' h</span>' : ''; }
 function posicao(cod, etapa, comValor) {
   var r = window.POS[cod + etapa]; if (!r) return '';
   var v = (r.dif > 0 ? '+' : '−') + Math.abs(r.dif).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

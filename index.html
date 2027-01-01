@@ -169,7 +169,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     </div>
   </div>
   <div id="jornada" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">
-    <p class="small">Escolas PEI são comparadas só com escolas PEI, e escolas de tempo parcial só com as de tempo parcial. Escolha o grupo:</p>
+    <p class="small">Escolas PEI são comparadas só com escolas PEI, e escolas de tempo parcial só com as de tempo parcial. O grupo é o da jornada em 2025, ano das provas: 13 escolas que hoje são PEI ficam em tempo parcial e trazem o selo “PEI hoje”. Escolha o grupo:</p>
     <div class="seg" id="seg-jor" role="group" aria-label="Jornada das escolas"><button type="button" data-j="parc">Tempo parcial</button><button type="button" data-j="pei">Escolas PEI</button></div>
   </div>
 
@@ -203,7 +203,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <ul class="small">
       <li><b>A classificação é relativa.</b> Ela compara a escola com as da URE de mesma jornada: “atenção prioritária” entre as PEI e entre as de tempo parcial não querem dizer o mesmo resultado. As PEI são de 7 a 14 por etapa, e com tão poucas a divisão é menos estável. Estar em destaque não significa ter atingido uma meta, e estar em atenção não significa resultado abaixo do estado.</li>
       <li><b>Escolas comparáveis.</b> As outras escolas da URE com a mesma jornada e o mesmo nível de Inse; quando há menos de três, todas as da mesma jornada.</li>
-      <li><b>Selos PEI e Inse.</b> “PEI 7 h” e “PEI 9 h” indicam escola do Programa Ensino Integral e a carga horária dela. “Acima”, “dentro” e “abaixo do esperado” vêm da aba <a href="#inse">Descontado o Inse</a> e não alteram o grupo da escola.</li>
+      <li><b>Selos PEI e Inse.</b> “PEI 7 h” e “PEI 9 h” indicam escola do Programa Ensino Integral e a carga horária dela. “PEI hoje” marca a escola que tinha jornada parcial em 2025. “Acima”, “dentro” e “abaixo do esperado” vêm da aba <a href="#inse">Descontado o Inse</a> e não alteram o grupo da escola.</li>
       <li><b>p.p. e pts.</b> A abreviação p.p. significa pontos percentuais, a diferença entre dois percentuais. A abreviação pts significa pontos da escala de proficiência do Saeb.</li>
       <li><b>Níveis.</b> Abaixo do Básico, Básico, Adequado e Avançado seguem a classificação do SARESP, aplicada à escala do Saeb. O Inep não adota essa classificação.</li>
     </ul>
@@ -362,7 +362,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </div>
 
   <div class="aba" id="t-pei" hidden>
-  <p class="aviso">As 22 escolas da URE no Programa Ensino Integral. Cada escola é comparada só com as outras PEI. Os dois primeiros quadros mostram o conjunto das PEI e o das demais, para descrever a URE: não servem de régua para nenhuma escola nem medem o efeito do programa.</p>
+  <p class="aviso">Hoje, 35 escolas da URE estão no Programa Ensino Integral. Os resultados desta aba são os das 22 que já tinham jornada ampliada em 2025, ano da prova. Cada escola é comparada só com as outras PEI desse grupo. Os dois primeiros quadros mostram o conjunto das PEI e o das demais, para descrever a URE: não servem de régua para nenhuma escola nem medem o efeito do programa.</p>
   <div class="controls"><div class="field"><span>Componente</span><div class="seg" id="p-s-c" role="group" aria-label="Componente"><button type="button" data-v="lp">Língua Portuguesa</button><button type="button" data-v="mt">Matemática</button></div></div></div>
   <p id="p-frase"></p>
   <div class="grid2">
@@ -379,11 +379,14 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   <section class="card"><h3>Tabela das escolas PEI</h3>
     <p class="small muted">Clique no título de uma coluna para ordenar. O nome da escola abre a página dela no painel das escolas. A+Av é o percentual nos níveis Adequado e Avançado. A abreviação p.p. significa pontos percentuais, a diferença entre dois percentuais: passar de 40% para 45% é um aumento de 5 p.p. A abreviação pts significa pontos da escala de proficiência do Saeb.</p>
     <div class="tablewrap"><table id="p-tab"><thead></thead><tbody></tbody></table></div><p class="small muted" id="p-tab-n"></p></section>
+  <section class="card"><h3>Escolas PEI da URE hoje: 35</h3>
+    <p class="small muted">Lista conferida em 31/12/2026. A última coluna mostra com que grupo a escola é comparada nos resultados de 2025.</p>
+    <div class="tablewrap"><table id="p-lista"><thead></thead><tbody></tbody></table></div></section>
   <section class="card"><h3>Percurso de cada escola: 2021, 2023 e 2025</h3>
     <p class="small muted">Percentual no Adequado e Avançado no componente escolhido. A coluna "Jornada ampliada desde" indica o primeiro ano, entre 2021 e 2025, em que o Inep registra média de 6 horas-aula diárias ou mais em alguma etapa da escola. É uma aproximação da entrada no programa, não a data oficial de adesão.</p>
     <div class="tablewrap"><table id="p-per"><thead></thead><tbody></tbody></table></div></section>
   <section class="card notes"><h3>Como ler esta aba</h3><ul class="small">
-    <li><b>Quais escolas são PEI.</b> As 22 identificadas em 29/12/2026, com carga de 7 ou 9 horas. Uma adesão ao programa em 2026 pode não aparecer.</li>
+    <li><b>Quais escolas são PEI.</b> As 35 da lista, conferidas em 31/12/2026, com carga de 7 ou 9 horas. Destas, 13 tinham jornada parcial em 2025 e por isso ficam com as de tempo parcial na comparação daquele ano. As adesões de 2027 não estão na lista.</li>
     <li><b>A comparação não mede o efeito do programa.</b> As escolas PEI podem diferir das demais em porte, perfil dos estudantes e condições anteriores à adesão. A diferença entre os dois grupos é uma associação.</li>
     <li><b>Jornada.</b> O Decreto nº 66.799/2022, art. 2º, parágrafo único, prevê turnos com duração mínima de 7 horas. As escolas PEI da URE têm 7 ou 9 horas.</li>
     <li><b>Frente ao esperado para o Inse.</b> Usa a média de Língua Portuguesa e Matemática e a mesma faixa da aba <a href="#inse">Descontado o Inse</a>. Por isso não muda quando se troca o componente.</li>
